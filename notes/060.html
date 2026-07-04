@@ -1,0 +1,47 @@
+
+<div class="main2">
+<h2>Map Reduce Concepts in Apache Spark, ML Models And Java</h2>
+<h3>All you need is Data Parallelism</h3>
+<p>The M/R pattern has a big influence in processing of data streams. What exactly is it? 
+
+<p>
+	Processing of large data streams requires large processing power with parallelism, to reduce processing-time. Since vertical scalability hits a wall with limits in physics, we need to go for node clusters for more processing power. That brings in the issues of data distribution among the nodes and ensuring that nodes can operate independently at full speed. The goal of Map-Reduce pattern is to allow maximum parallelism for data-processing workers. The pattern touches on the following 3 areas:
+	<ol>
+<li>Datasets</li>
+<li>Process-parallelism using CPU cores and node clusters</li>
+<li>Streaming of collections and data</li>
+</ol> 
+	They are at the core of all big-data technhologies. Not surprisignly, one can see their reflections in data modeling and programming languages as well. Tensorflow datasets support map, filter, foreach and reduce operations. The function graphs are all about data map operations. Java streaming API for collections has an excellent support for the same. Java also has fork-join support for thread parallelism. Hadoop and Spark take the data-distribution, stream-processing and process-parallelism to a cluster-level.
+</p>
+<h3>Transformations and reductions</h3>
+<p><img src="../img/map-reduce.png"/></p>
+<p>
+Map operation produces a dataset from an input dataset, while an aggregate or reduce operation produces a value from a dataset. And filter operation does something in-between - it produces a subset of the input dataset. Spark tranformations can be Map or Filter  operations while Actions are reduce operations. Transformations are lazy - they are kicked off only when a downstream reduction operation is called.
+</p>
+<p>
+A spark transformation is done across rows of data. Aggregate operations (groupby count etc) are relationships shared by multiple rows. So, map operations are unary transforms y = f(x), while reduce operations are aggredate operations y = f(X). Filter operations are row-subset operations. 
+
+<h3>Faster data I/O</h3>
+<p>
+Column databases allow faster aggregate queries, because the queries need a single column which is contiguos in storage. However, they are slow for single record-based queries such as find by pk or insert a new row. Row-based storage allows faster row operations while column storage allows faster aggregate queries.
+</p>
+<h3>Map Reduce in Machine Learning</h3>
+ML frameworks such as Theano and Tensorflow create a graph of functions. The function graph runs only when a "reduce" operation is called. This could be a fit or evaluate operation.
+<p>
+Another similarity is, the architecture of depp learning models reflect data processing pipelines. After all, the learning (tuning of weights) happens by pumping batches of data repeatedly through the pipeline or a function graph while adjusting the weights based on loss function gradient and back propagation of the loss.
+<p>
+The individual layers of a deep neural network (MLP) transform the input tensors. In case of Conv nets the transformation is defined by kernels or filters and in the case of RNNs, the transformation could result in creation of a context (or meaning). For a fully connected layer, the transformation is simply a matrix multiplication (and hence the need for GPU or TPU).
+
+<p>
+The raw incoming features go thorugh multiple transformation by kernels and finally reduced by a softmax or sigmoid in classification cases. That's a Map-Reduce in some form.
+
+<h3>Map Reduce in Java</h3>
+<p>At a smaller scale, data parallelism and map-reduce are now built into programming lanugages as well. Java has fork-join API that supports a form of Map-Reduce.
+
+<p>Stream-processing in Java is another area where we can see Map-Reduce in action. The API support is pretty extensive and defines very neatly abut transforms, lazy operations and reductions.</p>
+</p>
+</p></p></p></p></p></div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>

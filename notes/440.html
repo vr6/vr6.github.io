@@ -1,0 +1,41 @@
+
+<div class="main2">
+<h2>The Great Dot Product</h2>
+<p>
+	It is hard to imagine a mathematical area not influenced by dot product. ML uses dot product heavily in the core of its algorithms. I wanted to explore into geometrical meaning of dot product, beyond the usual explanation of product of a magnitude of a vector with the projection of of another. This doesn't dound very symmetrical or geometrical. Also in this form, it sounds quite different from its cousing cross product.
+</p>
+<p>Cross Product of two vectors can be thought of as an area spanned by the two vectors. Very intuitive. So how does a dot product look like? I have created some Geogebra notebooks below, to explore.</p>
+<br/>
+<div id="image-grid"></div>
+
+<p>
+	Interesting. The Cross Product is flanked by the Dot Product on both sides. There is a lot going on in the last diagram with circles entering into the picture. The circles are orthogonal.
+</p>
+</div>
+
+<script>
+const images = [
+	"../img/math-dot0.png",
+	"../img/math-dot1.png",
+	"../img/math-dot2.png"
+];
+const grid = document.getElementById('image-grid');
+grid.style.display = 'grid';
+grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(300px, 1fr))';
+grid.style.gap = '16px';
+
+images.forEach(src => {
+  const img = document.createElement('img');
+  img.src = src;
+  img.style.width = '100%';
+  img.style.height = 'auto';
+  img.style.borderRadius = '4px';
+  grid.appendChild(img);
+});
+
+</script>
+
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>

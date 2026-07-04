@@ -1,0 +1,39 @@
+
+<div class="main2">
+<h2>The Big Four Quantum Algorithms</h2>
+<p>
+	These are my highly simplified single-line interpretations of the big-4 algorithns or the problems they are solving in Quantum Computing. I know, this won't do justice to the full story of the great algorithms, but I'm trying to see how the great minds have progressed through these ideas and how they are related to each other, if at all.
+</p>
+<h3>Deutsch-Jozsa</h3>
+<p>Half of the states have changed or none of them changed. Do we know which case happened? Apply Hadamard.</p>
+<p><img src="../img/qc-deutsch.png" width="500"/></p>
+<p><img src="../img/qc-hadamard.png" width="600"/></p>
+<h3>Shor</h3>
+<p>Every Nth state has changed. Do we know N? Apply QFT.</p>
+<p>
+Shor's idea is to exploit the wave-like pattern in modular exponentiation (due to Euler's totient fucntion). The quantum states are superimposed and collapsed gradually to reveal the wave-length (period-finding), which is the solution to solving the integer factoring problem in polynomial time.
+</p>
+<p><img src="../img/qc-shor.png" width="800"/></p>
+<h3>Grover</h3>
+<p>One state has changed. Do we know which one? Amplify amplitude.</p>
+<p>Grover's algorithm is typically described as a search algorithm for an unsorted database having N records in O(√N) time. For classical algorithms, this search would take O(N) in time (linear search) for the worst case.
+</p><p>
+Another way to look at the algorithm would be as "function inverter". That is, Grover's algorithm can help us calculate x, given y for a function y=f(x).</p>
+<p><img src="../img/qc-grover.png"/></p>
+<h3>Counting by phase estimation</h3>
+<p>Multiple states have changed. Do we know how many? Estimate phase.
+</p>
+<p><img src="../img/qc-phase.png" width="800"/></p>
+<h3>Other areas which I think can be explored further -</h3>
+<p>
+<ul>
+<li>Multiple states have changed. Do we know which ones?</li>
+<li>States have a repeating pattern. Can we extract it?</li>
+<li>Assume that you have a massive quantum parallelism available for processing. How do you change classical programs?</li>
+</ul>
+</p>
+</div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>

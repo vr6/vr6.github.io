@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Blog</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=PT+Sans&display=swap');
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: #FAF8F4;
+        }
+        
+        nav {
+            width: 210px;
+            background: #146;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        nav img {
+            width: 100%;
+            display: block;
+            flex-shrink: 0;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .nav-links {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        nav a {
+            display: block;
+            padding: 4px 16px;
+            color: #eee;
+            text-decoration: none;
+            border-bottom: 1px solid #479;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        nav a:hover {
+            background: #368;
+        }
+        
+        nav a.active {
+            background: #950;
+        }
+        
+        .nav-section {
+            padding: 12px 16px 6px;
+            font-weight: 900;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #fc8;
+            letter-spacing: 0.5px;
+        }
+        
+        main {
+            flex: 1;
+            padding: 40px;
+            margin-right: 20px;
+            overflow-y: auto;
+            line-height: 1.6;
+            font-family: 'PT Sans';
+        }
+        
+        main p {
+            margin-bottom: 1em;
+        }
+        
+        main ul, main ol {
+            margin-bottom: 1em;
+        }
+        
+        main li {
+            margin-bottom: 0.2em;
+        }
+        
+        main h1, main h2, main h3, main h4 {
+            margin-top: 0em;
+        }
+
+        main h3 {
+            color:#00a;
+        }
+        
+        main h1:first-child, main h2:first-child, main h3:first-child {
+            margin-top: 0;
+        }
+
+        main img {
+            filter: drop-shadow(4px 4px 0.75rem #ccc);
+            border-radius: 4px;
+            border: solid 1px #bbb;
+        }
+        
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        
+        .error {
+            color: #d32f2f;
+            padding: 20px;
+            background: #ffebee;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <img src="img/tree2.png" alt="Logo">
+        
+        <div class="nav-links">
+            <a href="#" data-page="welcome.html" class="active">Home</a>
+            
+            <div class="nav-section">3D Graphics Pipeline</div>
+            <a href="#" data-page="notes/blender.html">My Own Blender Studio</a>
+
+            <div class="nav-section">ML & Data Engineering</div>
+            <a href="#" data-page="notes/060.html">Apache Spark: Map-Reduce</a>
+            <a href="#" data-page="notes/210.html">ML Ops Workflow</a>
+            <a href="#" data-page="notes/stack-trace.html">Apache Spark: Stacktraces</a>
+            <a href="#" data-page="notes/061.html">Apache Spark: Basics</a>
+            <a href="#" data-page="notes/tf2-exam.html" id="tf-exam">TensorFlow Exam</a>
+            <a href="#" data-page="notes/240.html">Regression vs Classification</a>
+
+            <div class="nav-section">My 90's Stuff</div>
+            <a href="#" data-page="notes/move4.html">Chess Two-Movers</a>
+            <a href="#" data-page="notes/620.html">Fractal Designs</a>
+            <a href="#" data-page="notes/630.html">The Dragon Curve</a>
+            <a href="#" data-page="notes/640.html">Rubik's Cube</a>
+            <a href="#" data-page="notes/puzzles.html">Short Puzzles</a>
+
+            <div class="nav-section">Mathmatics</div>
+            <a href="#" data-page="notes/unlearn-math.html">Unlearn Math</a>
+            <a href="#" data-page="notes/410.html">Complex Functions</a>
+            <a href="#" data-page="notes/440.html">The Great Dot Product</a>
+            <a href="#" data-page="notes/470.html">Gaussian Curve</a>
+            <a href="#" data-page="notes/rate-of-change.html">The Exponential</a>
+            <a href="#" data-page="notes/480.html">The Interval [0,1]</a>
+
+            <div class="nav-section">Quantum Computing</div>
+            <a href="#" data-page="notes/320.html">Quantum Fourier Transform</a>
+            <a href="#" data-page="notes/360.html">My Quantum Simulator</a>
+            <a href="#" data-page="notes/380.html">The Big Four Algorithms</a>
+            <a href="#" data-page="notes/750.html">Continuum Intelligence</a>
+
+            <div class="nav-section">Cryptography</div>
+            <a href="#" data-page="notes/550.html">Provenance and NFT</a>
+            <a href="#" data-page="notes/560.html">The Promise of HSM</a>
+
+            <div class="nav-section">Around the Web</div>
+            <a href="#" data-external="true" data-page="https://graphics.stanford.edu/~seander/bithacks.html">Bit Hacks (with my contrib) ↗</a>
+            <a href="#" data-external="true" data-page="http://wiki.c2.com/?WelcomeVisitors">Portland Pattern Repo ↗</a>
+            <a href="#" data-external="true" data-page="http://davidbau.com/conformal/#z">Conformal Mapping ↗</a>
+
+            <div class="nav-section">My Web Apps</div>
+            <a href="#" data-page="notes/120.html">H1-B Case Data</a>
+
+<!-- 
+            <div class="nav-section">Draft</div>
+            <a href="#" data-page="notes/020.html">Ericsson Usecase</a>
+            <a href="#" data-page="notes/150.html">WorkData.in</a>
+            <a href="#" data-page="notes/404.html">Euler and RSA</a>
+            <a href="#" data-page="notes/710.html">Number of edges</a>
+            <a href="#" data-page="notes/760.html">Time is discrete</a>
+            <a href="#" data-page="notes/770.html">Light does not travel</a>
+ -->
+
+            <p>&nbsp;</p>
+        </div>
+    </nav>
+    
+    <main id="content">
+    </main>
+
+    <script>
+        const content = document.getElementById('content');
+        const navLinks = document.querySelectorAll('nav a');
+        
+        async function loadNote(path) {
+            content.innerHTML = '<p class="loading">Loading...</p>';
+            
+            try {
+                const response = await fetch(`${path}?t=${Date.now()}`);
+                // const response = await fetch(path);
+                if (!response.ok) throw new Error('Note not found');
+                const html = await response.text();
+                content.innerHTML = html;
+                
+                // Execute any scripts in the loaded content
+                const scripts = content.querySelectorAll('script');
+                scripts.forEach(script => {
+                    const newScript = document.createElement('script');
+                    if (script.src) {
+                        newScript.src = script.src;
+                    } else {
+                        newScript.textContent = script.textContent;
+                    }
+                    script.parentNode.replaceChild(newScript, script);
+                });
+            } catch (error) {
+                content.innerHTML = `<div class="error">Error loading note: ${error.message}</div>`;
+            }
+        }
+        
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                const page = link.getAttribute('data-page');
+                const isExternal = link.getAttribute('data-external') === 'true';
+                
+                // Handle external links
+                if (isExternal) {
+                    window.open(page, '_blank');
+                    return;
+                }
+                
+                // Update active state
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Load content
+                loadNote(page);
+            });
+        });
+        loadNote("welcome.html");
+
+        // Wait for the page to fully load
+        window.addEventListener('DOMContentLoaded', function() {
+            // Get the URL search parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Get the 'link' parameter value
+            const linkId = urlParams.get('note');
+            
+            // If the parameter exists
+            if (linkId) {
+                // Find the link element with matching ID
+                const linkElement = document.getElementById(linkId);
+                
+                // If the element exists, click it
+                if (linkElement) {
+                    console.log('Auto-clicking link with ID:', linkId);
+                    linkElement.click();
+                } else {
+                    console.warn('No link found with ID:', linkId);
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

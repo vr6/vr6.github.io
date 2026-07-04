@@ -1,0 +1,81 @@
+
+<div class="main2">
+<h2>The Realm of Complex Numbers</h2>
+<p>I had great fun playing with a great <a href="http://davidbau.com/conformal/#z">visualizer</a> for the complex-valued functions, built by David Bau of MIT.
+</p>
+<p>I have tried hundreds of arbitrary functions, and some interesting ones are given below in text. My interest in this was to explore Reimann's zeta function by using some kind of approximation.</p>
+<br/>
+
+<div id="image-grid"></div>
+
+<script>
+const images = [];
+for (var i=0; i<5; i++) {
+	for (var k=0; k<5; k++) {
+		images.push("../img/cm/" + (i*5 + k+1) + ".png");
+	}
+}
+const grid = document.getElementById('image-grid');
+grid.style.display = 'grid';
+grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(200px, 1fr))';
+grid.style.gap = '16px';
+
+images.forEach(src => {
+  const img = document.createElement('img');
+  img.src = src;
+  img.style.width = '100%';
+  img.style.height = 'auto';
+  img.style.borderRadius = '4px';
+  grid.appendChild(img);
+});
+
+</script>
+
+<p>
+<h3>Functions</h3>
+	The following are the functions I have used to generate the above visualizations. The function for each visulization is also displayed in the picture itself.
+	<pre>
+sum(z^(n+1))
+sum(z^n)
+sum(z^-(n+1))
+iter(z+z'^2,0,10)
+iter((z'+0.6)^5,z,6)
+iter((z'+0.5)^3,z,6)
+z(1+z)/(1-z)
+z/(z-1)
+(2i)^z
+2^z+1.001^z
+i-z+1/z
+1-z^2
+z^3+1/z^3
+z^6+z
+z^2+z
+z^2+z+1.25
+z^2+1
+z^3+z^7
+z^6+z^11
+z^10+z^16
+z^15+z^22
+z^21+z^29
+z^2+z^3
+2^(1/z)
+2^(z^3)
+2^(z^-2)
+1/z^4+1/z^10
+(e^(i*pi))^z
+log(z^5+1)
+log(z^-4+1)
+(z)^4/(z^5+0.05)
+z(z^6-1)
+(1-zi-0.05)(1+iz)
+z + z^20
+1/z + z^20
+zlog(z)
+
+	</pre>
+</p>
+</div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>

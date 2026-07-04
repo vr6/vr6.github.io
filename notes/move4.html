@@ -1,0 +1,1246 @@
+
+<style type="text/css">
+	table {
+		text-align:center;
+		border-spacing:0px;
+		font-family:'FreeSerif'; 
+		border-collapse:collapse;
+	}
+	td {
+		border-collapse:collapse; 
+	}
+	#ranks td {
+		font-size: 20px;
+		vertical-align: middle;;
+	}
+	#files td {
+		font-size: 20px;
+	}
+	#board0,#board1,#board2,#board3 {
+		border-style:double;
+		border-width: 6px;
+		border-color: #444;
+		background-color: white;
+	}
+	button {
+		font-size: 14px;
+		padding-left: 4px;
+		padding-right: 4px;
+	}
+	td span {
+		font-size:14px;
+	}
+</style>
+
+<div class="main2">
+<h2>Chess Puzzles With Density Option (Mate-in-Two)</h2>
+<table cellpadding="15">
+<tr>
+<td align="center" bgcolor="#e0e0e0" colspan="2">
+<button onclick="goto()">Go to page</button>
+<input id="idx" style="color: blue;font-style: bold; font-size: 14px; text-align:center; width:40px;"/> 
+		<button onclick="prev()">Prev page</button> 
+		<button onclick="next()">Next page</button>
+		       <span style="font-family: Arial;">Density<span> 
+		<select id="density">
+<option value="0">3</option>
+<option value="1">4</option>
+<option value="2">5</option>
+<option value="3">6</option>
+<option value="4">8</option>
+<option value="5">10</option>
+<option value="6" selected>13</option>
+<option value="7">16</option>
+<option value="8">21</option>
+<option value="9">26</option>
+</select>
+<button onclick="density()">Go</button>
+</span></span></td>
+</tr>
+<tr>
+<td>
+<table align="center" cellpadding="0" cellspacing="0" style="line-height: 1.0">
+<tr><td><table width="100%"><tr>
+<td align="left"><span id="year0"></span> <span id="evnt0"></span> </td>
+<td align="right"><button onclick="hint(0)">Hint</button><span id="sol0"></span></td>
+</tr></table>
+</td>
+</tr>
+<tr><td id="board0"></td></tr>
+</table>
+</td>
+<td>
+<table align="center" cellpadding="0" cellspacing="0" style="line-height: 1.0">
+<tr><td><table width="100%"><tr>
+<td align="left"><span id="year1"></span> <span id="evnt1"></span> </td>
+<td align="right"><button onclick="hint(1)">Hint</button><span id="sol1"></span></td>
+</tr></table>
+</td>
+</tr>
+<tr><td id="board1"></td></tr>
+</table>
+</td>
+</tr>
+<tr>
+<td>
+<table align="center" cellpadding="0" cellspacing="0" style="line-height: 1.0">
+<tr><td><table width="100%"><tr>
+<td align="left"><span id="year2"></span> <span id="evnt2"></span> </td>
+<td align="right"><button onclick="hint(2)">Hint</button><span id="sol2"></span></td>
+</tr></table>
+</td>
+</tr>
+<tr><td id="board2"></td></tr>
+</table>
+</td>
+<td>
+<table align="center" cellpadding="0" cellspacing="0" style="line-height: 1.0">
+<tr><td><table width="100%"><tr>
+<td align="left"><span id="year3"></span> <span id="evnt3"></span> </td>
+<td align="right"><button onclick="hint(3)">Hint</button><span id="sol3"></span></td>
+</tr></table>
+</td>
+</tr>
+<tr><td id="board3"></td></tr>
+</table>
+</td>
+</tr>
+</table>
+<h3>Background</h3>
+<p>Back in the 90's, The Hindu news paper used to run a weekly chess column on Saturdays. It was called Chess Problem Corner and the author was CGS Narayanan. Every edition would publish a few chess problems and ask the readers to send solutions. These puzzles were mostly Mate-in-Two problems. I have collected several of these as newspaper clippings. I have also submitted several solutions and got a certificate too :)</p>
+<p>Later, in around 1999, I came across a text file from internet which had several thousands of these puzzles stored in PGN format. I have cleaned up the data, categorized with density and scripted up a parser and viewer for these puzzles. Since this is a static page, I have limited it to only about 1000 puzzles here.</p>
+<p>If you like chess end game strategies, I recommend the book "2545 End Game Studies" by Gary Kasparyan. This book used to be in my hands whenever I go to country-side in villages :)</p>
+<h3>What is a Mate-in-Two?</h3>
+<p>For those unfamiliar with these puzzles, the posiiton dispalyed is a hypothetical chess scenario composed by an author, who devised it in such a way that White makes the first move and then, irrespective what move black makes, the White would check-mate in the next move. White's first move is called the solution and the reader is asked to find it.</p>
+<p>I wrote this page originally for IE4 browser using DHTML which was all the rage those days. Recently I have made some minor changes to make it work with latest browsers and CSS versions, while retaining its minimality and simplicity.</p>
+<p>Note: This is only a viewer and doesn't support moving of the pieces (which is not really needed for these puzzles). You can only navigate through the puzzles.
+</p><p>
+A fun fact - the pieces on the boards are actually Unicode characters, and not icons or images!</p>
+</div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+
+<script type="text/javascript">
+var pieces = { 	
+	'K':'&#9812;',
+	'Q':'&#9813;',
+	'R':'&#9814;',
+	'B':'&#9815;',
+	'N':'&#9816;',
+	'P':'&#9817;',
+	'k':'&#9818;',
+	'q':'&#9819;',
+	'r':'&#9820;',
+	'b':'&#9821;',
+	'n':'&#9822;',
+	'p':'&#9823;'
+};
+// 3, 4, 5, 6, 8, 10, 13, 16, 21, 26
+
+var prob = "8/8/8/8/1Q6/1K6/8/2Nk4";
+var dim = "32px";
+var dense = 6;
+function init() {
+	for (b=0; b<4; b++) {
+		el = document.getElementById("board" + b);
+		tbl = document.createElement("TABLE");
+		for (i=0; i<8; i++) {
+			tr = tbl.insertRow();
+			for (k=0; k<8; k++) {
+				td = tr.insertCell();
+				td.style.width=dim;
+				td.style.height=dim;
+				td.style.fontSize="32px";
+				td.id = b + "-" + (i*8 + k);
+				if ((i+k)%2 != 0) {
+					td.style.backgroundColor = "#dfdfdf";
+				}
+				// td.innerText = "";
+			}
+		}
+		el.appendChild(tbl);
+	}
+	sel = document.getElementById("density");
+	// sel.value = 0;
+	cur = 0;
+	dense = parseInt(sel.value);
+	probs = plist[dense];
+	for (i=0; i<4; i++) {
+		load(probs[cur*4 + i], i);
+	}
+}
+function density() {
+	sel = document.getElementById("density");
+	dense = parseInt(sel.value);
+	probs = plist[dense];
+	cur = 0;
+	idx = document.getElementById("idx");
+	idx.value = cur;
+	for (i=0; i<4; i++) {
+		load(probs[cur*4 + i], i);
+	}
+}
+function load (prob, b) {
+	for (i=0; i<64; i++) {
+		sq = document.getElementById(b + "-" + i);
+		sq.innerHTML = "";
+	}
+	// a = prob.split("|");
+	a = prob.slice(1);
+	evnt = document.getElementById("evnt"+b);
+	year = document.getElementById("year"+b);
+	sol = document.getElementById("sol"+b);
+	sol.style.display="none";
+	idx = document.getElementById("idx");
+	idx.value = (cur+1);
+
+	evnt.innerText = a[0].length > 28? a[0].substring(0,28) : a[0];
+	year.innerText = a[1];
+	sol.innerText = a[3];
+	fen = a[2];
+	pos = 0;
+	rows = fen.split('/');
+	for (var i=0; i<rows.length; i++) {
+		for (k=0; k<rows[i].length; k++) {
+			c = rows[i].charAt(k);
+			if (isNaN(c)) {
+				sq = document.getElementById(b+"-" + pos);
+				sq.innerHTML = pieces[c];
+				pos++;
+			} else {
+				n = parseInt(c);
+				pos += n;
+			}
+		}
+	}
+}
+cur = 0;
+function next() {
+	if (cur < probs.length/4) {
+		multiboard(++cur);
+	}
+}
+function prev() {
+	if (cur > 0) {
+		multiboard(--cur);
+	}
+}
+function goto() {
+	el = document.getElementById("idx");
+	console.log(el.value);
+	i = parseInt(el.value);
+	if (i > 0 && i < probs.length/4) {
+		cur = i-1;
+		multiboard(cur);
+	}
+}
+function multiboard(cur) {
+	for (i=0; i<4; i++) {
+		load(probs[cur*4 + i], i);
+	}
+}
+function hint(b) {
+	el = document.getElementById("sol"+b);
+	alert (el.innerText);
+}
+
+
+var plist = [
+[
+[3,"64 Shahmatnoe obozrenie","1984","8/8/8/8/8/8/7k/3QK3","Kf2"],
+[3,"Aftonbladet","1926","8/4P3/8/8/8/1K6/8/1k6","e8=Q"],
+[3,"American Chess-Nuts","1868","8/6P1/8/8/8/8/2K5/k7","g8=R"],
+[3,"Amusements in Chess","1845","8/k1P5/2K5/8/8/8/8/8","c8=R"],
+[3,"Asymmetry","1927","6k1/8/6K1/8/8/8/8/6R1","Rf1"],
+[3,"Bilten","1962","2k5/7Q/8/2K5/8/8/8/8","Kc6"],
+[3,"Canadian Illustrated News","1871","8/8/k1K3Q1/8/8/8/8/8","Qb1"],
+[3,"DUF","1964","8/8/3K4/k7/2R5/8/8/8","Kc6"],
+[3,"Deutsche Schachzeitung","1923","8/1Q6/8/8/3K4/8/8/4k3","Ke3"],
+[3,"Deutsche Schachzeitung","1923","8/6P1/8/k1K5/8/8/8/8","g8=Q"],
+[3,"Deutsche Schachzeitung","1969","7k/8/8/5K2/8/8/3Q4/8","Kg6"],
+[3,"Deutsche Schachzeitung","1969","8/6P1/8/8/8/8/k1K5/8","g8=Q+"],
+[3,"Deutsche Schachzeitung","1975","k7/4R3/2K5/8/8/8/8/8","Kb6"],
+[3,"Diagramme und Figuren","1964","1k6/8/K6Q/8/8/8/8/8","Qc1"],
+[3,"Diagramme und Figuren","1964","4k3/8/3K4/8/8/8/1R6/8","Rf2"],
+[3,"Diagramme und Figuren","1964","6k1/7R/6K1/8/8/8/8/8","Rf7"],
+[3,"Diagramme und Figuren","1964","6k1/8/6K1/8/6R1/8/8/8","Rf4"],
+[3,"Diagramme und Figuren","1964","8/k1K1P3/8/8/8/8/8/8","e8=Q"],
+[3,"Diagramme und Figuren","1965","8/7k/5K2/3R4/8/8/8/8","Rd8"],
+[3,"Diagramme und Figuren","1965","8/7k/5K2/8/3R4/8/8/8"],
+[3,"Die Schachpartie","1920","4K2k/4Q3/8/8/8/8/8/8","Kf7"],
+[3,"Dubuque Chess Journal","1870","2k5/8/2K5/8/8/8/8/2Q5","Qf4"],
+[3,"Essays on Chess","1821","8/8/8/k7/2K5/8/8/7Q","Qb7"],
+[3,"Feladvanykedveloek Lapja","1970","7k/8/5K2/8/3R4/8/8/8","Kf7"],
+[3,"Feladvanykedveloek Lapja","1971","8/6Q1/8/8/k2K4/8/8/8","Kc4"],
+[3,"Feladv\xe1nykedvel\xf6k Lapja","1971","8/6Q1/8/8/3K4/8/8/3k4"],
+[3,"Feledvanykedvelok Lapja","1970","7k/P4K2/8/8/8/8/8/8","Kg6"],
+[3,"Florentsk","????","4k3/8/4K3/5R2/8/8/8/8","Kd6"],
+[3,"Frankfurter Notizen","1966","8/kPK5/8/8/8/8/8/8","b8=Q+"],
+[3,"Ideal-Mate Review","1988","6k1/8/7K/4R3/8/8/8/8","Rf5"],
+[3,"Ideal-Mate Review","1990","8/8/8/8/4R3/4K3/8/3k4","Rc4"],
+[3,"Ideal-Mate Review","1990","8/8/R7/8/8/1K6/8/1k6","Kc3"],
+[3,"Jugendschach","1988","3k4/8/3K4/8/8/8/2Q5/8","Qe4"],
+[3,"Magyar Sakkvil\xe1g","1926","8/8/8/8/8/6K1/2Q5/4k3","Kf3"],
+[3,"Mat (Beograd)","1981","8/k7/2K5/8/8/5R2/8/8","Rf8"],
+[3,"Minimat","1995","5k2/8/5K2/4R3/8/8/8/8","Kg6"],
+[3,"Neue Leipziger Zeitung","1926","8/8/8/8/8/8/k2K2Q1/8","Kc3+"],
+[3,"New York Clipper","1868","5k2/8/5K2/8/8/8/8/5Q2","Qc4"],
+[3,"New York Clipper","1868","8/8/k1K4Q/8/8/8/8/8","Qe3"],
+[3,"Pajtas","1970","8/8/5K1k/R7/8/8/8/8","Kf7"],
+[3,"Problemist pribuschja","1990","k7/8/K2P4/8/8/8/8/8","d7"],
+[3,"Problemist pribuschja","1991","k7/8/8/2K5/6Q1/8/8/8","Kb6"],
+[3,"Schachaufgaben","1857","8/8/8/k7/2K5/8/8/2Q5","Qh6"],
+[3,"Skakbladet","1907","k7/8/1K6/8/8/8/8/1R6"],
+[3,"The British Chess Magazine","1969","8/8/k1K5/3R4/8/8/8/8","Kc7"],
+[3,"The Chess Amateur","1924","7k/8/8/5K2/8/8/3R4/8","Kg6"],
+[3,"The Chess Amateur","1924","8/5R2/8/8/8/3K4/8/2k5","Rb7"],
+[3,"The Chess Amateur","1929","k7/2P5/2K5/8/8/8/8/8","c8=Q+"],
+[3,"The Falkirk Herald","1927","8/2K5/k7/8/8/8/8/2Q5","Qg5"],
+[3,"The Problemist","1990","8/3R4/k1K5/8/8/8/8/8","Kc5"],
+[3,"The Problemist","1997","3k4/1K6/8/8/4Q3/8/8/8","Kc6"],
+[3,"The Problemist","1997","3k4/8/8/4K3/4Q3/8/8/8","Kd6"],
+[3,"The Problemist","1997","7k/8/8/4K3/6Q1/8/8/8","Kf6"],
+[3,"The Problemist","1997","8/3Q4/8/4K3/7k/8/8/8","Kf4"],
+[3,"The Problemist","1997","8/8/2KR4/k7/8/8/8/8","Rd4"],
+[3,"The Problemist","1997","8/8/3R4/k7/8/2K5/8/8","Kc4"],
+[3,"The Problemist","1997","8/8/8/8/8/1RK5/k7/8","Kc2"],
+[3,"The Problemist","1997","8/8/8/8/8/2KR4/8/2k5","Kb3"],
+[3,"Tidskrift f\xf6r Schack","1933","8/1P6/8/8/8/k1K5/8/8","b8=Q"],
+[3,"Vidi vici auf dem Schachbrett","1921","5k2/8/5K2/8/4R3/8/8/8"],
+[3,"Vidi vici auf dem Schachbrett","1921","8/8/8/1Q3K1k/8/8/8/8"],
+[3,"feenschach","1972","8/8/8/8/8/1KR5/8/1k6"],
+[3,"?","1971","8/8/8/8/7Q/k2K4/8/8","Kc2"],
+[3,"?","1971","8/8/8/8/8/k2K4/7Q/8","Kc4"],
+[3,"?","1998","5k2/8/4K3/8/8/2R5/8/8","Rg3"],
+[3,"?","1998","8/8/8/8/8/1Q2K3/8/5k2","Qg8"],
+[3,"?","1999","2Q5/8/8/8/3K4/8/8/3k4","Ke3"],
+[3,"?","1999","8/8/8/8/3K4/8/7Q/3k4","Kd3"],
+[3,"?","2004","8/8/8/8/8/8/3Q4/4K2k","Kf2"],
+[3,"?","?","k7/3K4/8/8/8/8/8/1R6","Kc7"],
+	],
+	[
+[4,"60 Schachmatnych sadatsch-maljutok","1982","8/3K4/5R2/4k3/3R4/8/8/8","Rdf4"],
+[4,"60 Schachmatnych sadatsch-maljutok","1982","8/3NK1k1/8/8/4Q3/8/8/8","Nf8"],
+[4,"60 Schachmatnych sadatsch-maljutok","1982","8/3k4/5K2/8/2Q1B3/8/8/8","Bb7"],
+[4,"60 Schachmatnych sadatsch-maljutok","1982","8/8/4R3/3k1K2/8/2Q5/8/8","Qc1"],
+[4,"60 Schachmatnych sadatsch-maljutok","1982","8/8/8/8/8/2p1K3/7Q/2k5","Qa2"],
+[4,"60 Schachmatnych sadatsch-maljutok","1982","B7/3k4/5K2/8/8/8/8/2Q5","Bb7"],
+[4,"?","1300","3k4/8/8/1R1K1R2/8/8/8/8","Kd6"],
+[4,"?","1885","8/2P5/8/8/8/Q7/8/1k2K3","c8=B"],
+[4,"?","1898","8/8/5Q2/5B2/8/4k3/8/5K2","Qh4"],
+[4,"?","1899","8/8/4Q3/8/8/4K3/2b5/4k3","Qc6"],
+[4,"?","1906","8/8/8/2K2Q2/k7/1p6/8/8","Qb1"],
+[4,"?","1910","5k2/7R/4K3/6B1/8/8/8/8"],
+[4,"?","1911","8/8/8/8/4R3/6k1/8/4K2R","O-O"],
+[4,"?","1921","8/8/8/7Q/8/4K3/2k5/3R4","Qb5"],
+[4,"?","1922","4k3/8/4K3/6b1/4Q3/8/8/8","Qh7"],
+[4,"?","1925","8/1PP5/k7/8/1K6/8/8/8","c8=Q"],
+[4,"?","1963","8/Q4P2/2k5/8/2K5/8/8/8","f8=N"],
+[4,"?","1963","8/Q4P2/2k5/8/4K3/8/8/8","f8=Q"],
+[4,"?","1971","7b/4P1k1/8/6K1/8/8/8/8","e8=Q"],
+[4,"?","1975","8/5P2/2K5/7k/8/6Q1/8/8","f8=R"],
+[4,"?","1977","8/8/8/4R3/7k/4R3/8/7K","Kg2"],
+[4,"?","1989","8/kBQ5/8/8/8/3K4/8/8","Bc8+"],
+[4,"?","1996","4Q3/8/1p6/k7/8/2K5/8/8","Kc4"],
+[4,"?","1997","6K1/6p1/7k/8/6Q1/8/8/8"],
+[4,"?","1998","1k6/1P6/3K4/8/1Q6/8/8/8","Qb5"],
+[4,"?","1998","1k6/1P6/3K4/8/1R6/8/8/8","Rb6"],
+[4,"?","1998","1k6/2NB4/1K6/8/8/8/8/8","Na6+"],
+[4,"?","1998","1k6/3B4/1K6/2N5/8/8/8/8","Na6+"],
+[4,"?","1998","2k5/8/1K6/8/3p4/3R4/8/8","Rxd4"],
+[4,"?","1998","2k5/8/3B4/2K5/8/8/8/7R","Kc6"],
+[4,"?","1998","3K1R2/1R6/4k3/8/8/8/8/8","Rb5"],
+[4,"?","1998","3K1R2/1R6/7k/8/8/8/8/8","Rg8"],
+[4,"?","1998","3K1R2/1R6/8/8/8/8/8/2k5","Rf2"],
+[4,"?","1998","3K1R2/1R6/8/8/8/8/8/4k3","Rb2"],
+[4,"?","1998","4k3/7Q/8/4K3/8/8/1p6/8","Ke6"],
+[4,"?","1998","4k3/8/6K1/2P3Q1/8/8/8/8","c6"],
+[4,"?","1998","5K2/4p2k/4Q3/8/8/8/8/8","Kf7"],
+[4,"?","1998","5k2/8/8/8/2K1Q2B/8/8/8","Qh7"],
+[4,"?","1998","7Q/8/8/5K2/8/8/4k3/7R","Ke4"],
+[4,"?","1998","7k/2P2b2/7K/8/8/8/8/8","c8=Q+"],
+[4,"?","1998","8/8/7B/8/7k/5Q2/8/7K","Qg2"],
+[4,"?","1998","8/8/8/1N6/8/B7/2K5/k7","Bb2+"],
+[4,"?","1998","8/8/8/8/1N6/8/6Q1/1K2k3","Nd3+"],
+[4,"?","1998","8/8/8/8/2K1Q2B/8/3k4/8","Kb3"],
+[4,"?","1998","8/8/8/8/2K1Q2B/8/8/2k5","Kc3"],
+[4,"?","1998","8/8/8/8/2K1Q2B/8/8/3k4","Kc3"],
+[4,"?","1998","8/8/8/8/8/1K6/2b2Q2/3k4","Kc3"],
+[4,"?","1998","8/8/8/k1PQK3/8/8/8/8","Qb3"],
+[4,"?","1998","8/8/R7/4K3/8/3k4/6R1/8","Rc6"],
+[4,"?","1998","8/8/p7/8/8/8/1RK5/k7","Rb4"],
+[4,"?","1998","8/K7/8/8/k7/3Q4/2P5/8","Kb6"],
+[4,"?","1998","8/k1K1p3/4R3/8/8/8/8/8","Kc8"],
+[4,"?","1998","8/k1P5/2P5/8/1K6/8/8/8","c8=Q"],
+[4,"?","1998","R7/8/8/8/5K2/4B3/7k/8","Kf3"],
+[4,"?","1999","1k6/8/8/8/8/8/1K6/RQ6","Qh7"],
+[4,"?","1999","3R4/8/8/6K1/8/6k1/8/1Q6","Rd2"],
+[4,"?","1999","6k1/8/8/8/8/3QB3/8/3K4","Qg6+"],
+[4,"?","1999","8/5K2/6pk/4Q3/8/8/8/8","Qd5"],
+[4,"?","1999","8/5K2/8/6k1/Q7/8/8/4N3","Ng2"],
+[4,"?","1999","8/8/8/7k/8/3QB3/8/3K4","Qf5+"],
+[4,"?","1999","8/8/8/8/1k6/8/1K6/RQ6","Qf5"],
+[4,"?","1999","8/8/8/8/8/3QB3/8/3K3k","Qf1+"],
+[4,"?","1999","8/8/8/8/8/7P/5K1k/R7","Kf3"],
+[4,"?","1999","8/8/8/8/8/8/1K5k/RQ6","Qg6"],
+[4,"?","1999","8/8/8/k7/8/3QB3/8/3K4","Qb3"],
+[4,"?","1999","K7/1Q6/8/8/4N3/8/8/4k3","Qb2"],
+[4,"?","1999","k7/8/8/8/8/3QB3/8/3K4","Qa6+"],
+[4,"?","2002","8/8/6R1/5K1k/8/8/8/6B1","Bh2"],
+[4,"?","2004","8/8/8/8/8/8/1Q2K1Pk/8"],
+[4,"?","2004","8/8/8/8/8/8/3Q3p/4K2k","Qe2"],
+[4,"?","?","K7/1Q6/8/8/4N2k/8/8/8"],
+[4,"A Deutsche Schachzeitung","1980","4k3/6B1/3Q4/4K3/8/8/8/8","Kf5"],
+[4,"AG","1979","8/8/8/8/R7/6k1/8/4K2R"],
+[4,"Aachener Nachrichten","1963","8/2P1Q3/1k6/8/1K6/8/8/8","c8=R"],
+[4,"Aachener Nachrichten","1963","8/P3Q3/1k6/8/2K5/8/8/8"],
+[4,"Aachener Nachrichten","1963","8/P3Q3/1k6/8/8/1K6/8/8"],
+[4,"Aachener Nachrichten","1965","8/2PQ4/k7/8/8/K7/8/8","c8=N"],
+[4,"Aachener Nachrichten","1965","8/2Pk4/Q7/8/8/K7/8/8"],
+[4,"Adevarul","1898","8/8/1k6/1N6/2K5/8/8/7Q","Qh7"],
+[4,"Aftonbladet","1926","5K2/1P1k4/1Q6/8/8/8/8/8","b8=B"],
+[4,"Aftonbladet","1926","8/1P6/3K4/k7/2Q5/8/8/8","b8=N"],
+[4,"Aftonbladet","1926","8/2k1K2P/Q7/8/8/8/8/8","h8=B"],
+[4,"Aftonbladet","1926","8/P1P5/8/k7/2K5/8/8/8","c8=N"],
+[4,"Aftonbladet","1926","8/P3Q3/1k6/8/K7/8/8/8","a8=B"],
+[4,"Aftonbladet","1926","8/P7/8/1K6/8/1k6/8/2Q5","a8=B"],
+[4,"Aftonbladet","1926","K7/1P6/8/k7/2Q5/8/8/8","b8=B"],
+[4,"Aftonbladet","1928","2k5/8/nQ1K4/8/8/8/8/8","Qa7"],
+[4,"Aftonbladet","1928","8/8/8/5Q2/8/2K5/4p3/4k3","Qf4"],
+[4,"American Chess Journal","1877","k7/N7/BK6/8/8/8/8/8","Bb7+"],
+[4,"American Chess-Nuts","1868","1k6/4N3/3K4/8/8/8/8/7Q","Nc8"],
+[4,"Anleitung zum Loesen von Schachproblemen","1898","8/8/8/k7/8/8/7R/1K4Q1","Rb2"],
+[4,"Apprenti Sorcier","1992","8/2PR4/k7/8/2K5/8/8/8","c8=N"],
+[4,"Apprenti Sorcier","1992","8/7k/8/5KB1/8/8/8/Q7","Bh6"],
+[4,"Atlanta Sunny South","1878","8/3k1P2/8/3K4/8/6Q1/8/8"],
+[4,"Badische Neueste Nachrichten","1996","8/3Q4/8/8/8/2pK4/8/3k4"],
+[4,"Barrikady","1989","4b3/8/8/8/2Q2K1k/8/8/8","Qe4"],
+[4,"Barrikady","1989","7R/7p/8/8/8/5K2/8/7k","Kf2"],
+[4,"Barrikady","1989","8/3P1K1k/8/6p1/8/8/8/8","d8=Q"],
+[4,"Barrikady","1989","8/3P4/6p1/8/8/8/8/5K1k","d8=Q"],
+[4,"Basellandschaftliche Zeitung","1975","k1n5/2K5/1R6/8/8/8/8/8","Rb5"],
+	],
+	[
+[5, "'kostjor'","1992","5K2/5N2/4k3/8/8/8/2Q4B/8","Nd6"],
+[5,"100 + 3","1989","8/1k2K3/1B4B1/8/3Q4/8/8/8","Ba7"],
+[5,"100 Chess Problems for the Novice","1900","b7/8/8/8/8/8/3RR3/k2K4","Ra2+"],
+[5,"20 chwilin","2005","8/8/8/3p4/3Q4/N2K4/k7/8","Kc3"],
+[5,"200 Bauernumwandlungsschachaufgaben","1907","3kB3/5P2/2R2K2/8/8/8/8/8","f8=N"],
+[5,"200 Bauernumwandlungsschachaufgaben","1907","4kB2/6P1/8/3Q4/8/8/8/4K3","g8=B"],
+[5,"200 Sjachmatnych sadatsch","1983","8/p2Q4/1k6/1N6/3K4/8/8/8","Nd6"],
+[5,"200 powerschennych korolei","2008","7R/5Nk1/8/8/2Q2K2/8/8/8"],
+[5,"200 powerschennych korolei","2008","8/4Q3/6pk/8/8/5BK1/8/8","Be4"],
+[5,"250 Problemes des \xc9checs","1842","8/2Q5/8/3k2K1/8/8/4NP2/8","f3"],
+[5,"250 Problemes des \xc9checs","1842","8/8/8/3R4/2k5/6B1/1Q6/7K","Qa2+"],
+[5,"250 Problemes des \xc9checs","1842","8/8/8/6Q1/8/3kN3/1B6/4K3","Kf2"],
+[5,"32 Personaggi","1956","6K1/6N1/6k1/6b1/8/8/8/6Q1","Qg4"],
+[5,"32 Personaggi","1956","7k/8/7K/4P3/8/8/6p1/6Q1","Qa7"],
+[5,"344 miniatures","2006","1R6/8/8/N7/k7/8/3B4/2K5","Rb1"],
+[5,"344 miniatures","2006","2R5/B7/8/3k1K2/B7/8/8/8","Rc7"],
+[5,"344 miniatures","2006","4B1k1/8/4N3/8/8/8/8/4K2R","Bh5"],
+[5,"344 miniatures","2006","8/1kn5/2N5/2K5/6Q1/8/8/8","Qd7"],
+[5,"344 miniatures","2006","8/3R4/8/8/4k1K1/8/1B6/2N5","Rd2"],
+[5,"344 miniatures","2006","8/6N1/5K2/3B3R/6k1/8/8/8","Nf5"],
+[5,"344 miniatures","2006","8/8/2B5/8/3R4/8/4k3/5NK1","Ba4"],
+[5,"344 miniatures","2006","8/8/6N1/4N3/8/6k1/8/4K2R"],
+[5,"344 miniatures","2006","8/8/6Q1/3k4/8/2BP4/3K4/8","Bd4"],
+[5,"344 miniatures","2006","8/8/8/1K6/N1N5/1k6/8/1B6","Kc5"],
+[5,"344 miniatures","2006","8/8/8/6B1/8/6R1/1N2k3/6K1","Bc1"],
+[5,"344 miniatures","2006","8/8/8/8/3B4/7R/B1k5/4K3","Ba1"],
+[5,"344 miniatures","2006","8/8/8/8/8/7k/5KNN/7R","Ne3"],
+[5,"344 miniatures","2006","8/8/8/8/8/8/2B1kBK1/5N2","Kg3"],
+[5,"344 miniatures","2006","8/8/8/8/kN6/P7/Q7/K7","Qc4"],
+[5,"344 miniatures","2006","8/Bk1B4/8/1NK5/8/8/8/8","Kb4"],
+[5,"43\xba WCCC Pula","2000","8/3K4/8/4k3/1P5Q/4N3/8/8","Kd8"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","1K6/3p4/2k5/4Q3/8/8/2P5/8","c4"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","1R6/7k/5K2/8/8/8/1P6/2B5","Bh6"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","1k5K/R7/8/2N5/8/8/8/2Q5","Qh1"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","3K2B1/8/8/8/3k4/5Q2/8/4B3","Kc7"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","3K4/P7/8/2k2N2/8/1Q6/8/8","a8=R"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","3kq1R1/8/2RK4/8/8/8/8/8","Rb6"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/1B3Q2/3k4/8/K7/4P3/8/8","Be4"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/2P5/8/3k4/1B3QK1/8/8/8","c8=R"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/4P3/K7/3k4/1B3Q2/8/8/8","e8=R"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/6pp/7k/8/7K/8/Q7/8","Qg8"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/7k/8/7P/7K/8/8/Q1B5","Bh6"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/8/2K3Q1/4k3/2p5/4P3/8/8","Kd7"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/8/3K4/3N4/3k4/3b4/8/3Q4","Qd2"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/8/3N4/4B2K/8/4k3/6Q1/8","Bc3"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/8/5R2/8/1N2k1B1/2K5/8/8","Nd3"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/8/8/3K4/5N2/8/3k3B/1Q6","Bg3"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/8/8/8/8/2p4Q/2k5/R3K3","Qe6"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/8/8/8/Q6p/6k1/8/4K2R","O-O"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/P4Q2/3k2N1/8/1K6/8/8/8","a8=R"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/P6Q/1k6/8/1K2N3/8/8/8","a8=B"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/P7/8/K1k5/5Q2/2N5/8/8","a8=N"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/Q4K2/7k/7P/8/7N/8/8","Qg1"],
+[5,"60 Schachmatnych sadatsch-maljutok","1982","8/kb6/8/8/1R6/1K6/1Q6/8","Qg7"],
+[5,"64 Shahmatnoe obozrenie","1976","8/2Q2P2/4k2P/8/4K3/8/8/8","f8=N+"],
+[5,"64 Shahmatnoe obozrenie","1980","8/8/1p6/1k6/1N6/1Q6/1K6/8","Ka3"],
+[5,"64 Shahmatnoe obozrenie","1981","3b4/1K6/8/8/k7/8/8/1R5Q","Qh8"],
+[5,"64 Shahmatnoe obozrenie","1981","4b3/8/8/8/8/k3K3/8/1R5Q","Qh8"],
+[5,"64 Shahmatnoe obozrenie","1981","8/8/kN6/N7/Q7/K7/8/8","Qc6"],
+[5,"64 Shahmatnoe obozrenie","1981","8/8/pR6/k7/N7/K7/8/8"],
+[5,"64 Shahmatnoe obozrenie","1982","8/8/8/8/1k6/8/8/2BQKB2"],
+[5,"64 Shahmatnoe obozrenie","1982","8/8/8/k7/8/8/8/2BQKB2","Qd6"],
+[5,"64 Shahmatnoe obozrenie","1984","8/8/R2R4/q7/k1K5/8/8/8","Rdb6"],
+[5,"64 Shahmatnoe obozrenie","1988","8/pp6/k7/8/K4Q2/8/8/8","Qb8"],
+[5,"64 Shahmatnoe obozrenie","2007","8/8/8/6Q1/8/1K1B4/4p3/3k4"],
+[5,"64 Shahmatnoe obozrenie","2008","8/8/5K2/R7/1P4k1/Q7/8/8","Rh5"],
+[5,"64 Shahmatnoe obozrenie","2013","R7/7K/6p1/7k/1Q6/8/8/8"],
+[5,"?","1848","8/8/8/4NN2/4k3/2K5/5Q2/8","Ng7"],
+[5,"?","1878","8/8/8/1K4BB/4k3/8/1Q6/8","Bf6"],
+[5,"?","1898","8/8/4pp2/2K1k3/8/5Q2/8/8","Qg4"],
+[5,"?","1921","8/8/4Q3/8/4pN2/4k3/8/4K3","Ne2"],
+[5,"?","1921","8/8/8/8/6p1/2Q3bk/8/7K","Qe3"],
+[5,"?","1937","8/8/8/8/8/2Q5/5k1N/6NK","Ng4+"],
+[5,"?","1941","8/8/p7/k1p5/8/1QK5/8/8","Qb7"],
+[5,"?","1946","8/2Q5/4k3/8/2NB3K/8/8/8","Nd2"],
+[5,"?","1957","8/8/2R1NK2/3k4/B7/8/8/8","Rc3"],
+[5,"?","1962","1B6/4P3/8/3k4/6K1/2Q5/8/8","e8=B"],
+[5,"?","1965","Q3K3/8/5kN1/8/8/8/8/1B6","Qh1"],
+[5,"?","1967","1K6/8/8/8/1p6/1Q6/1N6/1k6","Nd3+"],
+[5,"?","1967","8/8/8/8/3KB3/3N4/4k3/3R4","Kc3"],
+[5,"?","1969","7k/8/8/8/1R5p/5Q1K/8/8","Qg2"],
+[5,"?","1970","7B/5K1k/7P/8/8/8/8/5R2","Bf6"],
+[5,"?","1979","6k1/6P1/6K1/6b1/8/6N1/8/8","Nf5"],
+[5,"?","1982","8/8/8/3Q4/k2K4/1p6/P7/8","Kc5"],
+[5,"?","1983","8/8/3b1Q2/1B1k4/8/3K4/8/8","Bd7"],
+[5,"?","1985","Q7/8/8/8/6p1/6Kb/8/6k1","Qa2"],
+[5,"?","1985","k7/2K1R3/6bR/8/8/8/8/8","Re4"],
+[5,"?","1996","8/8/8/2NQ4/5k2/7P/6K1/8","Nb3"],
+[5,"?","1998","1Q6/K7/8/3p4/k7/8/3N4/8","Ka6"],
+[5,"?","1998","1Q6/K7/8/k7/3p4/8/3N4/8","Qb3"],
+[5,"?","1998","1QQK4/8/5k2/8/8/6n1/8/8","Qxg3"],
+[5,"?","1998","1k1N4/8/p7/K7/8/2R5/8/8","Kxa6"],
+[5,"?","1998","1k4K1/5R2/8/8/8/8/8/R1b5","Rxc1"],
+[5,"?","1998","1k4K1/6pQ/R7/8/8/8/8/8","Qxg7"],
+[5,"?","1998","1k4K1/7Q/R1n5/8/8/8/8/8","Rxc6"],
+[5,"?","1998","1k6/4N3/K7/8/8/2b5/8/2R5","Rxc3"],
+[5,"?","1998","1k6/8/1K6/8/8/R1R5/1b6/8","Ra8+"],
+[5,"?","1998","2N5/8/8/5p2/8/1k6/3Q4/2K5","Nb6"],
+[5,"?","1998","2N5/8/k7/1N6/8/1K1B4/8/8","Nbd6+"],
+[5,"?","1998","2Q5/8/6B1/8/K7/2b5/8/2k5","Qxc3+"],
+	],
+	[
+[6,"0-0","1980","r3k3/3N4/p3K3/8/8/1Q6/8/8","Kd6"],
+[6,"14th Birnov MT","1998","8/8/1K6/1Q6/8/7R/3B1kp1/8","Qd3"],
+[6,"1\xba Int. Mannschaftsturnier","1962","4k3/8/4K3/B7/8/2n3n1/Q7/8","Qh2"],
+[6,"20 chwilin","2005","2K5/R1p5/1k6/8/P7/8/8/Q7","Qe5"],
+[6,"20 chwilin","2005","4K3/PkP5/2N5/1B6/8/8/8/8","a8=N"],
+[6,"20 chwilin","2005","5Q2/8/8/4k3/2K1P3/2N5/8/7b","Nd5"],
+[6,"20 chwilin","2005","8/6K1/8/2NB4/5Bk1/8/6N1/8","Nd3"],
+[6,"20 chwilin","2005","8/8/8/2K5/8/kp1Q4/r7/R7","Qd4"],
+[6,"20 chwilin","2005","8/8/8/8/8/1KNkp3/3P4/Q7","Qh1"],
+[6,"20 chwilin","2005","8/8/8/8/KNkp4/2B5/8/Q7","Qh1"],
+[6,"20 chwilin","2005","8/8/8/kpN5/8/4Q3/K7/5B2","Nd7"],
+[6,"20 chwilin","2005","kbK5/8/n1N5/1R6/8/8/8/8","Rb7"],
+[6,"200 Assorted Problems","1946","8/6R1/8/8/1B6/8/2k5/K2b3Q","Rg4"],
+[6,"200 Assorted Problems","1946","r3k3/3R3R/8/8/8/8/8/n6K","Rb7"],
+[6,"200 Sjachmatnych sadatsch","1983","8/8/6B1/8/8/8/R1p5/3kBK2","Bc3"],
+[6,"200 Sjachmatnych sadatsch","1983","8/8/8/8/1Q6/4K3/b1PR4/2k5","Qc3"],
+[6,"200 powerschennych korolei","2008","3B4/2N5/8/K1kn4/Q7/8/8/8","Qe4"],
+[6,"200 powerschennych korolei","2008","4k3/4p3/2P5/B7/K4Q2/8/8/8","Bb4"],
+[6,"200 powerschennych korolei","2008","8/5Q2/8/6p1/6kp/7N/8/5K2","Qd5"],
+[6,"250 Problemes des \xc9checs","1842","1kN5/2p5/4Q3/3B4/8/8/8/7K","Qc6"],
+[6,"2\xba JT Schigulewskie Sori","2006","8/8/2p5/Q7/2k5/P3K3/2B5/8"],
+[6,"33 kanal","2003","6Q1/rp6/k7/P7/2K5/8/8/8","Qb8"],
+[6,"344 miniatures","2006","4kr2/4P3/4KP2/8/8/8/8/6R1","Rg8"],
+[6,"344 miniatures","2006","5K2/6P1/2R1bk2/3R4/8/8/8/8","g8=B"],
+[6,"344 miniatures","2006","8/8/4B1N1/8/6p1/6k1/8/4K2R"],
+[6,"344 miniatures","2006","8/8/4R3/2B5/5p2/2N2k1K/8/8","Be3"],
+[6,"344 miniatures","2006","8/8/5N2/2QNbk2/7K/8/8/8","Nf4"],
+[6,"344 miniatures","2006","8/8/6B1/4R3/8/1N6/K7/3kB3","Re4"],
+[6,"344 miniatures","2006","8/8/7B/2R5/8/6K1/2p5/2Nk4","Rh5"],
+[6,"344 miniatures","2006","8/8/8/6R1/4k3/8/8/2B1KBN1","Nf3"],
+[6,"344 miniatures","2006","8/8/8/7K/8/6Nk/6n1/6BN","Ne2"],
+[6,"344 miniatures","2006","8/8/8/8/3K4/8/4B1k1/5NBR","Be3"],
+[6,"45-SOKS","1997","5N1k/6pP/8/6K1/8/2R5/8/8","Rc7"],
+[6,"4\xba Youth Chess Composing Challenge ","2019","5N2/1pp5/2k5/Q3K3/8/8/8/8"],
+[6,"64 - FIDE Album 1968-1970","1970","8/7K/8/8/4k3/6BB/3Q4/7b","Kg6"],
+[6,"64 Shahmatnoe obozrenie","1969","7R/8/8/8/3p4/8/r7/k1K4Q","Ra8"],
+[6,"64 Shahmatnoe obozrenie","1970","1B5R/6p1/8/8/7P/8/8/5K1k","h5"],
+[6,"64 Shahmatnoe obozrenie","1970","3K4/8/2R1b3/4k3/8/5Q2/2B5/8","Qf8"],
+[6,"64 Shahmatnoe obozrenie","1978","2K5/8/5Q2/1kN5/8/1N6/2P5/8","Nd3"],
+[6,"64 Shahmatnoe obozrenie","1981","8/8/6R1/5p1k/5P1N/6K1/8/8","Kf3"],
+[6,"64 Shahmatnoe obozrenie","1981","8/8/8/8/2BB4/8/2k5/R3K1N1","Bd5"],
+[6,"64 Shahmatnoe obozrenie","1983","4R3/5K2/8/7N/4N1pk/8/8/8","Rh8"],
+[6,"64 Shahmatnoe obozrenie","1984","8/8/8/kp6/8/8/8/2BQKB2","Qd6"],
+[6,"64 Shahmatnoe obozrenie","1986","8/p7/kN6/2P5/2KQ4/8/8/8","Qh8"],
+[6,"64 Shahmatnoe obozrenie","1987","8/8/8/7Q/K7/8/2p1R1N1/3k4","Ka3"],
+[6,"64 Shahmatnoe obozrenie","1988","8/6N1/3R4/8/5k2/7B/8/4K2Q","Bf5"],
+[6,"64 Shahmatnoe obozrenie","1991","4K1k1/7p/8/6N1/8/8/8/B6R","Rf1"],
+[6,"64 Shahmatnoe obozrenie","1991","K7/8/5Q2/5N2/4pk2/4N3/8/8","Qa6"],
+[6,"64 Shahmatnoe obozrenie","1994","8/8/4R3/8/N6K/8/4pk2/7Q","Nb2"],
+[6,"64 Shahmatnoe obozrenie","2004","8/8/4Qp2/6k1/4R3/7B/8/7K","Rh4"],
+[6,"64 Shahmatnoe obozrenie","2005","8/Q7/8/8/N7/4K3/b7/3kN3","Qh7"],
+[6,"64 Shahmatnoe obozrenie","2007","8/Q7/3pk3/4p1K1/4R3/8/8/8"],
+[6,"64 Shahmatnoe obozrenie","2010","7Q/2B2B2/8/8/3p4/2k5/8/2K5"],
+[6,"64 Shahmatnoe obozrenie","2012","B1b5/k2N4/8/8/8/2K5/8/7Q"],
+[6,"64 Shahmatnoe obozrenie","2013","8/8/3K4/8/4kB2/4P3/2R5/Q7"],
+[6,"64 Shahmatnoe obozrenie","2015","8/8/8/5NR1/4k3/4P3/Q7/3K4"],
+[6,"64 Shahmatnoe obozrenie","2015","R5K1/5BB1/3k4/8/Q7/8/8/8"],
+[6,"64 Shahmatnoe obozrenie","2016","Q7/B7/8/8/8/3K1P2/4p3/4k3"],
+[6,"64 Shahmatnoe obozrenie","2018","1k6/1PR4Q/4K3/8/8/8/8/7B"],
+[6,"64 Shahmatnoe obozrenie","2019","8/8/8/8/8/1P2N2P/4k3/2K3Q1"],
+[6,"64 Shahmaty i Shashki","1893","8/7p/4Q3/6k1/8/4K3/6N1/3B4","Nh4"],
+[6,"64 Shahmaty i Shashki","1893","8/7p/Q7/6k1/7N/4K3/8/3B4","Qe6"],
+[6,"64 Shahmaty i Shashki","1971","2B5/1P5R/2k5/8/1PK5/8/8/8","b8=B"],
+[6,"64-SchO","1984","8/8/8/7b/8/6k1/8/2BQKB2","Qd2"],
+[6,"8th TT Problemist Ukra\xefni","2013","2BkN3/5R2/1K6/B7/8/8/8/8","Nf6"],
+[6,"8th TT Problemist Ukra\xefni","2013","8/8/1K6/7R/kP3p2/3R4/8/8","Rh4"],
+[6,"?","1266","3k4/R6R/1P1n4/8/8/3K4/8/8"],
+[6,"?","1859","8/8/5Q2/5N2/4pk2/4N3/8/K7","Qa6"],
+[6,"?","1886","8/4N3/3pk3/6B1/8/8/7K/Q7","Qa8"],
+[6,"?","1888","8/8/Q3K3/3N4/2pkp3/8/8/8"],
+[6,"?","1890","4b3/7K/8/7k/8/3B1N1P/8/8","Bf5"],
+[6,"?","1900","2Q5/8/8/8/4k3/8/4N3/R3K2R ","Qe6+"],
+[6,"?","1900","3K3n/3N1k2/8/7P/6Q1/8/8/8","h6"],
+[6,"?","1900","4b2K/5k2/8/1R4B1/Q7/8/8/8","Qa8"],
+[6,"?","1905","2R5/5B2/8/4k3/4p1K1/4B3/8/8","Rc7"],
+[6,"?","1906","8/8/1R6/8/3k1BP1/1B6/3K4/8","Ke2"],
+[6,"?","1907","1k6/RNb5/K1R5/8/8/8/8/8","Nc5"],
+[6,"?","1907","5N2/4BPk1/4K1P1/8/8/8/8/8","Bg5"],
+[6,"?","1909","8/8/8/8/3p4/p7/3Q4/kbK5","Qb4"],
+[6,"?","1912","8/3K4/5Bk1/6P1/2B5/8/Q7/8"],
+[6,"?","1920","1K6/2p5/1R6/k1N5/8/8/1P6/8","Rb7"],
+[6,"?","1920","8/8/8/8/6B1/8/4pk1K/2Q2b2","Qd2"],
+[6,"?","1921","8/8/4B2Q/8/8/4K3/2k1P3/3R4","Kf2"],
+[6,"?","1926","2Q5/8/3B4/3b4/3k4/8/8/K1N5","Qf5"],
+[6,"?","1928","2K5/8/2kp1p2/5Q2/N7/8/8/8","Qd3"],
+[6,"?","1933","3K4/8/7B/8/1k6/1P6/P3Q3/8","Kc7"],
+[6,"?","1951","5N2/1k6/7Q/1N6/1K2R3/8/8/8","Qh1"],
+[6,"?","1958","3B4/8/8/2Qpk3/3N4/8/5K2/8","Qc2"],
+[6,"?","1961","8/8/B6Q/3k4/3P4/8/3P4/3K4","Bd3"],
+[6,"?","1963","8/Q4P2/6k1/8/3N2K1/8/3B4/8","f8=B"],
+[6,"?","1964","8/2P4Q/1P1k4/6P1/3K4/8/8/8","c8=R"],
+[6,"?","1964","8/3P3Q/1P1k4/6P1/3K4/8/8/8","d8=Q+"],
+[6,"?","1964","8/4P2Q/1P1k4/6P1/3K4/8/8/8","e8=B"],
+[6,"?","1964","8/B7/8/R7/4p3/2k5/B7/3K4","Be3"],
+[6,"?","1966","8/k1K5/r1p2Q2/8/8/8/8/3R4"],
+[6,"?","1967","1N6/K3p3/3k4/8/1P2Q3/8/8/8","Qf5"],
+[6,"?","1967","3B4/8/4B3/8/4k3/8/2K3P1/Q7","Bh4"],
+[6,"?","1967","8/8/1Q2p3/4K3/2k5/8/P7/4N3","a3"],
+[6,"?","1968","5Q2/5K2/8/1B1k4/8/5P2/8/4B3","Bd2"],
+[6,"?","1968","8/2Q2N2/4k1N1/8/8/4K2P/8/8","Nfh8"],
+	],
+	[
+[8,"100 Problemas de Xadrez Brasileiro","1929","8/8/8/4B3/8/2nBk3/5pP1/K4Q2","g4"],
+[8,"125 Schachmatnych sadatsch (Jwezki)","1908","4n3/3Q1p2/8/4k3/3R3N/8/4Kn2/8","Qc6"],
+[8,"125 Schachmatnych sadatsch (Jwezki)","1908","8/1n2N3/2Q5/4k3/7R/5Pn1/1K6/8","Rd4"],
+[8,"125 Schachmatnych sadatsch (Jwezki)","1908","8/2n3B1/2K2R2/4k3/1R6/3P4/3n4/8","Rd4"],
+[8,"125 Schachmatnych sadatsch (Jwezki)","1908","8/6K1/4B3/2P3p1/4k3/3p2B1/5Q2/8","Be5"],
+[8,"1\xba Friendship Match","1963","8/8/4R3/8/5R2/2pKBN1p/8/3k4","Nh2"],
+[8,"200 Assorted Problems","1946","5b2/3PB1P1/4kN2/8/3K4/8/2B5/8","gxf8=B"],
+[8,"200 Assorted Problems","1946","8/8/5P2/K7/2kpN3/1R1R4/7Q/8","Nc3"],
+[8,"200 Assorted Problems","1946","K1Q2B2/8/2P5/8/2NN4/2k5/8/1B6","Qf5"],
+[8,"200 Schachaufgaben","1883","2R5/8/8/3N4/2NkP3/8/n7/1Q4K1","Nc7"],
+[8,"200 Schachaufgaben","1883","7Q/8/8/1B6/4kp2/1P6/2N4P/4K3","Bd7"],
+[8,"24 Heures de Lausanne","1977","8/K6p/8/R7/pkN5/7r/2Q5/8","Nd6"],
+[8,"2\xba International Turnira Karlovackog Kluba","1925","8/1pK1NQ2/7B/4kn2/8/5P2/8/8"],
+[8,"3\xe8me match Leroc-Lar\xe8gle","?","3K1krn/1R4p1/6P1/8/7N/8/8/8","Ra7"],
+[8,"64","1968","1b2R3/2pp4/7Q/3k4/N7/2K5/8/8","Qf6"],
+[8,"64","1968","8/8/8/7Q/2p2kN1/2KnN3/6P1/8"],
+[8,"64","1970","8/8/3ppQ2/7B/K2pk3/8/8/5N2","Kb4"],
+[8,"64","1970","8/8/Qp6/5N2/8/5p2/2K4n/3Nk3"],
+[8,"64","1971","8/8/3Kn3/5R2/4k1B1/3R4/2PP4/8","Rb3"],
+[8,"64 Shahmatnoe obozrenie","1909","8/7P/4Qn2/4NN1k/7p/8/8/5K2","Qxf6"],
+[8,"64 Shahmatnoe obozrenie","1909","8/7P/4Qn2/5N1k/4N2p/8/8/5K2","Ne7"],
+[8,"64 Shahmatnoe obozrenie","1969","kb4R1/p3P3/p7/N7/1K6/8/8/8","e8=N"],
+[8,"64 Shahmatnoe obozrenie","1973","8/3B4/K7/4p3/8/2pk4/Q3N3/5N2","Be6"],
+[8,"64 Shahmatnoe obozrenie","1979","3Q4/8/2p1K2p/2p5/2kN4/1R6/8/8","Qg8"],
+[8,"64 Shahmatnoe obozrenie","1979","8/2B5/4p3/4R3/3k4/Q1n5/3N4/5K2","Rc5"],
+[8,"64 Shahmatnoe obozrenie","1979","8/3Q4/8/2p5/6B1/2K5/1n1Bq3/3k4","Qe8"],
+[8,"64 Shahmatnoe obozrenie","1983","8/7b/5K2/3N3Q/B2pk3/8/3p4/8","Bd1"],
+[8,"64 Shahmatnoe obozrenie","1989","3KB3/4PR2/6kb/7R/8/6N1/8/8"],
+[8,"64 Shahmatnoe obozrenie","1990","8/5p2/2p5/2PPk1B1/6Q1/1K6/8/8","Be3"],
+[8,"64 Shahmatnoe obozrenie","1990","8/B7/8/1p6/1k6/4P3/K1PP4/7Q","Qa8"],
+[8,"64 Shahmatnoe obozrenie","1995","6Qb/2p5/2B1pk2/2K3R1/8/8/8/8","Re5"],
+[8,"64 Shahmatnoe obozrenie","1995","KR6/8/B7/2Q5/k3r3/3b4/8/5q2","Bc4"],
+[8,"64 Shahmatnoe obozrenie","1996","5B2/8/8/b7/kpQ5/1p6/6B1/3K4"],
+[8,"64 Shahmatnoe obozrenie","2006","1Q5K/2NBk3/2p5/4N3/8/8/8/1R6","Rb5"],
+[8,"64 Shahmatnoe obozrenie","2006","8/p1rN1N2/k1P1R3/8/K7/8/8/8"],
+[8,"64 Shahmatnoe obozrenie","2010","1K1k4/3rr3/8/3RR3/4Q3/8/3B4/8"],
+[8,"64 Shahmatnoe obozrenie","2010","4K1kr/6pp/8/1p6/2R5/8/8/2Q5"],
+[8,"64 Shahmatnoe obozrenie","2010","8/2K5/4P3/2kN4/4rp2/1Q6/8/B7"],
+[8,"64 Shahmatnoe obozrenie","2011","1B6/5K2/8/3k4/2R4Q/8/4p3/b6b"],
+[8,"64 Shahmatnoe obozrenie","2012","8/p7/Q1P2B2/8/2N3K1/3k4/8/1R6"],
+[8,"64 Shahmatnoe obozrenie","2013","1B6/1B6/8/1k2K1Q1/4p3/1P6/1P6/8"],
+[8,"64 Shahmatnoe obozrenie","2014","1K6/5p2/1kpN1Q2/8/2B5/2P5/8/8"],
+[8,"64 Shahmatnoe obozrenie","2016","k2n4/2Q1p3/8/2N4K/8/8/8/r5B1"],
+[8,"64 Shahmatnoe obozrenie","2017","8/1BQ5/8/3P1PP1/4k3/4B1K1/8/8"],
+[8,"64 Shahmatnoe obozrenie","2017","Q3R3/5pk1/5Rpb/8/6K1/8/8/8"],
+[8,"64 Shahmatnoe obozrenie","2018","8/3kPN2/P2P4/8/K5P1/8/8/7Q"],
+[8,"64 Shahmatnoe obozrenie","2018","8/8/6PQ/5p2/3BbNk1/8/7K/8"],
+[8,"64 Shahmatnoe obozrenie","2018","8/8/8/5Pq1/4Q3/6Pk/3P1B2/7K"],
+[8,"64 Shahmaty i Shashki","1902","Qb3N2/1Nk5/5P2/8/1K6/8/8/6B1","Nd6"],
+[8,"64 Shahmaty i Shashki","1903","5K2/2Q5/1p6/3k1B2/3P4/2p1p3/8/8","Bd3"],
+[8,"64 Shahmaty i Shashki","1903","8/8/5K2/1N1N4/2p1k1p1/8/3P4/3Q4","d4"],
+[8,"64 Shahmaty i Shashki","1924","8/8/5Q2/6p1/2K1k2r/8/4pPP1/8"],
+[8,"64 Shahmaty i Shashki","1925","7K/8/8/2R5/3Q4/1p3N2/2q5/1rk5","Kg8"],
+[8,"64 Shahmaty i Shashki","1925","K7/8/7R/8/8/4QP1b/4PR2/6k1","f4"],
+[8,"64 TT","1979","8/8/8/3N3B/1B1P4/Pk6/4K3/Q7","Bf7"],
+[8,"64-Shakmatnoye Obozrenie","?","8/8/7b/2pQ4/2K1pk2/8/6R1/4N3","Qh5"],
+[8,"9\xba WCCT 2012","2013","5B1k/4N3/7K/6N1/4R3/1bb5/8/8","Rh4"],
+[8,"?","1845","8/6B1/8/2p2R2/2P1p3/4k3/1N6/3K4","Rf6"],
+[8,"?","1863","k7/1r6/K1B5/8/6pp/7R/8/4B3"],
+[8,"?","1868","4k1K1/1N1ppp2/7R/8/8/8/8/3B4","Re6"],
+[8,"?","1878","Q5r1/5k1p/3K3p/8/8/5p2/5R2/8","Qxf3+"],
+[8,"?","1886","8/2p5/5Q2/3k1B2/8/8/K1N2p1b/8"],
+[8,"?","1899","Q7/7R/8/3B4/P2k2P1/8/3B4/5K2","Rd7"],
+[8,"?","1900","4k3/3pBp2/8/3Nb2Q/8/8/8/5K2","Qe2"],
+[8,"?","1916","4K3/8/8/8/3N4/5P2/2Qp1pR1/4k3"],
+[8,"?","1917","6r1/5Qpk/2p3R1/8/8/8/2K4p/8","Rg1"],
+[8,"?","1917","8/8/8/3B3R/6n1/4k3/2K2RP1/6B1","Rh4"],
+[8,"?","1922","8/8/7K/8/5Rrk/6bp/3R4/4B3","Rdf2"],
+[8,"?","1923","8/5Q2/5N2/8/3p1kBB/3n4/8/6K1","Qb3"],
+[8,"?","1939","8/8/1K6/4kNB1/4pNB1/8/5P2/8","Ne3"],
+[8,"?","1940","8/8/8/4nK2/5R2/1p2k3/1R1N4/5B2","Nb1"],
+[8,"?","1950","4K2n/5R2/7k/7P/4p1Q1/8/8/7q","Qg8"],
+[8,"?","1971","3N4/2PbPP2/3k4/3N4/3K4/8/8/8","f8=N"],
+[8,"?","1979","8/8/8/5N2/1N4B1/8/1K1kp3/3b3Q","Qg1"],
+[8,"?","1997","8/4p2R/Q6p/P3k3/8/4K2P/8/8","Rxh6"],
+[8,"?","1998","1B1k1KQ1/1p6/4b3/6p1/7p/8/8/8","Qxe6"],
+[8,"?","1998","1B1k4/1K2R1p1/1p6/2r5/8/8/8/4R3","Re8+"],
+[8,"?","1998","1B5Q/1p1P4/k7/8/1K6/2P5/1P6/8","Qh1"],
+[8,"?","1998","1B5Q/1p1P4/k7/8/1K6/2p5/1P6/8","Qxc3"],
+[8,"?","1998","1B6/2PPNPK1/2N1k3/8/8/8/8/8","c8=R"],
+[8,"?","1998","1B6/8/2KP2B1/k5p1/4Rn2/8/8/8","Bc7+"],
+[8,"?","1998","1B6/8/4R1n1/7p/6kN/6p1/6K1/8","Rxg6+"],
+[8,"?","1998","1B6/8/4p3/4R2p/5k1N/7K/6p1/8","Rxe6+"],
+[8,"?","1998","1K1B4/8/k1r5/1bR5/2pN4/8/8/8","Nxc6"],
+[8,"?","1998","1K2BN2/8/1k6/8/1P5p/8/8/4b2R","Rxe1"],
+[8,"?","1998","1K6/1N1B4/k7/8/2Ppp3/3N4/8/8","Nb4+"],
+[8,"?","1998","1K6/1p6/3R4/4pk2/8/8/7n/2BQ4","Kxb7"],
+[8,"?","1998","1K6/1p6/b3Q3/RNk5/8/8/8/4B3","Ra4"],
+[8,"?","1998","1K6/2R5/1p6/3p4/1kp5/8/8/Qb6","Qb2+"],
+[8,"?","1998","1K6/2p5/2R5/4pk2/8/8/7n/2BQ4","Qe2"],
+[8,"?","1998","1K6/3B4/kp1N4/2P5/2P5/3N4/8/8","Bb5+"],
+[8,"?","1998","1K6/8/3R3p/4pk2/8/8/7n/2BQ4","Bxh6"],
+[8,"?","1998","1K6/8/kN2p3/8/1R6/3p3n/3B4/8","Nc4"],
+[8,"?","1998","1N1K4/1p6/8/8/1N1kp3/1Q6/8/2B5","Nd7"],
+[8,"?","1998","1N1K4/3P4/8/8/1N1kp3/1Q6/8/2B5","N4c6+"],
+[8,"?","1998","1N3Q2/8/3p4/1p1k4/1K2p3/3B4/8/8","Qf5+"],
+[8,"?","1998","1N3Q2/8/3p4/1p2p3/1K1k4/3B4/8/8","Qf3"],
+[8,"?","1998","1N3Q2/8/3pk3/1p2p3/1K6/3B4/8/8","Be4"],
+[8,"?","1998","1N6/1K6/P7/k1p5/8/1P1N4/1R6/8","Kc6"],
+[8,"?","1998","1N6/5Q2/p2k4/1p2p3/8/2KB4/8/8","Qd7+"],
+	],
+	[
+[10,"100 Chess Problems","1909","7Q/1N6/4p3/n2k4/4R3/P7/K3P3/5B2","Rc4"],
+[10,"1000 sachovnic","1989","3b4/Nn1kpR2/5P2/4R3/5K1Q/8/8/8","fxe7"],
+[10,"125 Schachmatnych sadatsch (Jwezki)","1908","2Q5/2N5/3n4/4p3/K2k4/1P2R3/4P3/2B5","Rc3"],
+[10,"1982","1982","8/8/1Q4p1/3k4/3pR3/2rp1PK1/3p4/8","f4"],
+[10,"200 Assorted Problems","1946","2b4Q/1p1pp3/1K1k4/3p2N1/8/6P1/8/8","Qh4"],
+[10,"200 Assorted Problems","1946","3K4/8/bR6/k7/p1n5/N2p3Q/8/3q4","Qc8"],
+[10,"200 Assorted Problems","1946","6b1/3p1N2/3P2kP/4K1N1/8/4B3/8/3B4","Nh7"],
+[10,"200 Assorted Problems","1946","8/8/8/2p5/2Q1N3/2N5/1pkBPK2/n7","Ke1"],
+[10,"200 Assorted Problems","1946","K1R5/8/8/8/8/p7/r3N3/qkBBR3","Bb2"],
+[10,"200 Assorted Problems","1946","Q1b2B2/8/2n3B1/3k1p2/2p2K2/4P3/8/8","Qb7"],
+[10,"200 Assorted Problems","1946","Q7/8/1P2R3/p2p1p2/3kNP2/8/4K3/8","Rc6"],
+[10,"200 Assorted Problems","1946","nR2N2K/1P1k1P2/1nN1p3/8/8/8/8/8","Rc8"],
+[10,"200 Assorted Problems","1946","r4k1K/r4P2/5R2/3R4/7B/1B6/8/Q7","Ra6"],
+[10,"200 Schachaufgaben","1883","8/3N4/2N3B1/8/p1k3P1/p4K1Q/P7/8","Qh6"],
+[10,"3\xba Torneo Mundial de Composici\xf3n de Ajedrez","1986","7B/2K5/2n3P1/1B1k4/1p6/4Q3/4P3/1b6","Qb3+"],
+[10,"4\xba Youth Chess Composing Challenge ","2019","2N4B/8/N7/nB1k4/8/bP2R3/5K2/8"],
+[10,"4\xba Youth Chess Composing Challenge ","2019","5B2/3p2p1/4P1K1/4k1N1/1N2p3/4P3/8/8"],
+[10,"4\xba Youth Chess Composing Challenge ","2019","R5B1/3k4/N4P2/1n1P4/4N1b1/8/8/4K3"],
+[10,"5th Birnov MT","1985","7Q/8/8/1pPR4/8/1kP5/8/RK2bB2","Rd4"],
+[10,"64","1968","Q7/8/8/8/8/1K3Rrp/4PPkp/4R3","Rh1"],
+[10,"64","1970","4N3/1n6/2r5/1P1k4/6Q1/2BN4/5P2/5K2","f3"],
+[10,"64","1971","6B1/4B3/8/1K6/5N2/3P1P2/1pk5/1b2Q3"],
+[10,"64","1971","8/4K2Q/8/8/B7/2p2k2/R2n2N1/3R3N","Bc2"],
+[10,"64","1971","8/4K3/4b3/4kB1N/2pNp3/8/8/3Q2B1","Qb1"],
+[10,"64","1972","8/1K2pQ2/3k4/1B1N2p1/8/8/4N3/4B1b1"],
+[10,"64","1972","8/3Qp2N/3p4/1P1k4/8/3PP3/4K3/1R6","Qg4"],
+[10,"64","1977","K7/5p2/7Q/3pkP2/N5P1/5P2/8/2B5"],
+[10,"64 Shahmatno-Shashechnaya Gazeta - VII Konkurs","1932","1B4B1/q1P4K/3k4/1P1N1p2/2Q5/8/8/8"],
+[10,"64 Shahmatnoe obozrenie","1972","8/8/4p3/1K1kr3/2N1p3/3n1P2/8/Q6B","Qc3"],
+[10,"64 Shahmatnoe obozrenie","1976","5N2/7R/B2p4/3kP3/KP6/4Q3/6b1/8","Rd7"],
+[10,"64 Shahmatnoe obozrenie","1986","2Br4/1Pp2Rp1/3k2K1/3P4/3Q4/8/8/8","b8=N"],
+[10,"64 Shahmatnoe obozrenie","1986","4BR2/7b/8/2R1N3/1n2k3/5N2/5P2/1K6","Bf7"],
+[10,"64 Shahmatnoe obozrenie","1987","8/5Ppp/4N2k/7P/5p1R/5K1P/8/8"],
+[10,"64 Shahmatnoe obozrenie","1987","Kn6/7B/4R3/8/N1k1P3/7q/1Q6/2N5","Bg8"],
+[10,"64 Shahmatnoe obozrenie","1994","4N3/2p5/2p2P2/4k3/2K5/1R6/3Q2n1/1B6","Rb6"],
+[10,"64 Shahmatnoe obozrenie","1994","4n1q1/6k1/4p1p1/4P1K1/8/8/5RQR/8","Qf3"],
+[10,"64 Shahmatnoe obozrenie","2013","6N1/4R3/P7/2Bk4/3P2K1/3p4/3P2N1/8"],
+[10,"64 Shahmatnoe obozrenie","2013","8/8/2Q2P2/2n1p3/2Pk4/2n1N3/2K2P2/8"],
+[10,"64 Shahmatnoe obozrenie","2013","8/8/8/N3B3/8/6NP/3P1Pk1/R3K2R"],
+[10,"64 Shahmatnoe obozrenie","2013","R7/8/7R/1kp5/pb2K3/B7/2N5/4Q3"],
+[10,"64 Shahmatnoe obozrenie","2014","6b1/5p2/5R1N/6kr/5R1N/4K3/8/6n1"],
+[10,"64 Shahmatnoe obozrenie","2014","8/8/6P1/p1pp4/2k5/P2N4/1R1K4/1Q6"],
+[10,"64 Shahmatnoe obozrenie","2016","1K6/8/3n4/1k6/1PN1P3/2Q5/P7/1R1B4"],
+[10,"64 Shahmatnoe obozrenie","2016","8/4Q3/7P/1P1pbp2/4k3/4B3/p3K3/8"],
+[10,"64 Shahmatnoe obozrenie","2016","r7/2R5/8/1R6/k6q/2P5/K3p3/1Q1b4"],
+[10,"64 Shahmatnoe obozrenie","2018","2N1k3/4B3/2b5/2p1N1n1/8/Q7/8/2K3R1"],
+[10,"64 Shahmatnoe obozrenie","2019","3KN3/7p/4k1p1/6R1/8/5N1P/6Q1/1b6"],
+[10,"64 Shahmaty i Shashki","1893","8/8/8/8/4Q1Np/3pP1kr/3N3n/4K3","Qc6"],
+[10,"64 Shahmaty i Shashki","1901","2K5/8/1RpR1b2/p1k1p3/8/3B4/8/Q7","Bc4"],
+[10,"64 Shahmaty i Shashki","1901","8/2p1K3/2N2p2/3k4/N3p3/8/3P4/5B1Q","Qh8"],
+[10,"64 Shahmaty i Shashki","1902","3K4/8/2p1Q3/3N4/2r5/3N4/2npP3/3k4","Qg4"],
+[10,"64 Shahmaty i Shashki","1902","4N3/3n4/B5P1/4k2P/8/4P2K/5PQ1/8","Bc8"],
+[10,"64 Shahmaty i Shashki","1924","5K2/2N2Q2/4p3/2P5/3kr3/2R1p3/8/B7"],
+[10,"64 Shahmaty i Shashki","1925","8/3p4/p7/b2R4/QNk1P3/8/K7/n7","Ka3"],
+[10,"64 Shahmaty i Shashki","1925","8/7Q/4pB2/3N1p2/4k1N1/3R2b1/8/1K6","Qc7"],
+[10,"64 Shahmaty i Shashki","1926","8/8/1N1p2p1/8/3k2K1/B6Q/2ppP3/8"],
+[10,"64 Shahmaty i Shashki","1927","8/2Q5/1p6/2p5/1R1R4/N1k5/5p2/5K1n"],
+[10,"64 Shahmaty i Shashki","1928","8/8/5Q2/4p1p1/6B1/2P1k1Nn/2K5/6n1","Qf1"],
+[10,"64 Shahmaty i Shashki","1928","8/p3N3/8/p2N4/2k1n2K/R3B3/1R6/8","Rb1"],
+[10,"64 Shahmaty i Shashki","1929","6kr/7p/2K1R1qP/8/6Q1/2b5/8/5R2"],
+[10,"64 Shahmaty i Shashki","1930","8/1K3N2/4p3/3kp3/3r1B2/1N6/4Q3/3R4"],
+[10,"64 Shahmaty i Shashki","1930","8/4N3/8/8/3n1Pk1/6P1/5pQP/3K1B2"],
+[10,"64 Shahmaty i Shashki","1931","7K/8/8/1N1n1n1N/3PkP2/3R4/4P3/8"],
+[10,"64 Shahmaty i Shashki","1934","8/1Npr4/8/2B5/K1k1B3/4RN2/1b6/8"],
+[10,"64-chessmate Review","1989","r3k3/b6R/1Rp5/4pp2/8/7Q/8/1K6","Qb3"],
+[10,"75 Chess Problems","1883","2K4N/8/8/4pkp1/5pR1/1Q6/1P6/5B2","Kd7"],
+[10,"766 Casopis Ceskych Sachistu","1911","8/1K4p1/Q2P1k2/8/2P3P1/5NP1/8/2B5","Ng5"],
+[10,"9th Birnov MT","1989","4K2b/5p1r/3Nk3/8/3p1Q2/3P1B2/8/8","Nc4"],
+[10,"?","1891","8/2N1K3/1p6/1Pk5/5Q2/1b2Pn2/1P6/8","Kd8"],
+[10,"?","1900","1B6/5p2/1Q6/3k1b2/P7/1K1p4/8/2b1r3","Qb4"],
+[10,"?","1900","8/8/p7/N7/2K1p3/1P2N3/pk6/n3Q3","Kd5"],
+[10,"?","1900","r5Nk/R5RN/8/8/8/8/8/K1B3Qr","Bb2"],
+[10,"?","1902","8/8/8/3B4/8/2BkP1K1/P1NpN3/3b4","Bd4"],
+[10,"?","1906","8/6Q1/4p3/2p2P2/2P2k2/8/2P2BB1/5K2","Bh4"],
+[10,"?","1907","8/4p1K1/8/1R1Pk3/1Q4P1/5P2/3Pn3/8","Ra5"],
+[10,"?","1909","8/8/1QR5/5p2/3pp1p1/4k1p1/6P1/4K3"],
+[10,"?","1914","8/2B2n2/4p3/b1k1p2K/R3B3/8/1Q6/8","Qb8"],
+[10,"?","1915","2n5/1p6/b7/8/1kp5/R3Q3/P7/1NK5"],
+[10,"?","1919","8/8/Bnp1K3/b7/1knB4/8/Q7/1N6","Qc2"],
+[10,"?","1920","B7/1r6/2r5/8/6p1/Q3p1K1/4N3/4B2k","Qa1"],
+[10,"?","1921","8/8/N7/1R2Qp2/k1q2P1K/1R6/N7/8","Qe3"],
+[10,"?","1926","bkn5/R7/BP6/K7/pQP5/8/8/8","b7"],
+[10,"?","1927","1Q1R4/1R2N3/3b2K1/8/N3k3/8/4PP2/8","Kf6"],
+[10,"?","1928","4k3/p7/q3B3/pR4B1/8/1Q6/4K3/5R2","Qa4"],
+[10,"?","1929","kr5R/rb6/3K4/8/6n1/8/8/R4B1Q"],
+[10,"?","1931","5n2/8/8/8/8/4pp2/2N5/Q1NbBk1K"],
+[10,"?","1935","8/8/2B5/6p1/2kpN1Pp/R6K/2N5/8","Na1"],
+[10,"?","1937","8/8/5n2/5Q2/2p2p1B/5k2/6N1/2bK2R1","Qg6"],
+[10,"?","1938","8/4NR2/3b2R1/4k3/5p2/3K2n1/4PP2/8","e4"],
+[10,"?","1941","2NKRB2/8/8/2pk4/2nN2Q1/2n5/8/8","Nc6"],
+[10,"?","1946","4K3/B7/4R3/n2k4/3PR3/7Q/6P1/2n5","Rc6"],
+[10,"?","1950","3k4/2pP3n/8/2BR2n1/b7/6Q1/8/7K","Qa3"],
+[10,"?","1955","3B2nb/3p4/3k4/8/2Q5/5N1b/4P3/3K4","e4"],
+[10,"?","1965","8/6B1/p7/Q7/K1krr3/8/2PR4/2R5","Qb6"],
+[10,"?","1967","1R6/2p2K2/3p4/3k1B2/2Np4/8/8/B1Q5","Bd3"],
+[10,"?","1976","1B5k/2pp3B/P2P2K1/R2P4/8/8/8/8","dxc7"],
+[10,"?","1984","8/1B6/3p4/7p/2pR3R/2P3k1/6N1/4K3","Rd5"],
+[10,"?","1997","6nk/8/8/6B1/2B4P/8/n7/Kb1N3Q","Qa8"],
+[10,"?","1998","1B6/8/2p1Qnp1/8/7p/4pk2/8/4K2R","Qc4"],
+[10,"?","1998","1K4bk/1p1N4/4p1Q1/4R3/5B2/5q2/8/8","Qf6+"],
+	],
+	[
+[13,"100 Chess Problems","1909","n4Q2/4N3/8/1B2PP2/3kpp2/2N5/8/BR4K1","Rb3"],
+[13,"10th Birnov MT","1990","2R3K1/4pp1N/5B2/3P1k2/Q4N2/6bP/6P1/8","Rc5"],
+[13,"121 Chess Problems","1887","2n5/5B2/K1N2kpr/2B3N1/R5p1/3Q4/8/3b4","Qb5"],
+[13,"121 Chess Problems","1887","3n1N2/8/B2Np2Q/3k4/3P2P1/P2R4/8/K5B1","Nb5"],
+[13,"121 Chess Problems","1887","4N3/3p4/p2B4/P2k1p1R/K2b4/3Qp3/4P3/8","Qd1"],
+[13,"123 Chess Problems","1996","K3n3/1Q1R4/8/8/P1k5/n3B1p1/1P2P1P1/4b3","Rh7"],
+[13,"125 Schachmatnych sadatsch (Jwezki)","1908","8/6n1/p2q4/Q3N3/3pNk1b/n2K3B/6P1/8","Qc7"],
+[13,"125 Schachmatnych sadatsch (Jwezki)","1908","8/8/1n2K3/2k5/1n1N1p2/1P3Pp1/1N1P2P1/6Q1","Qa1"],
+[13,"13th Birnov MT","1996","2n2R2/2Q5/3p1p2/8/1N1b1k1K/5pN1/3p1p2/8","Qg7"],
+[13,"14th Birnov MT","1998","8/R2Np3/1N1pkpP1/4P3/8/1n1Q4/8/b6K","Nd5"],
+[13,"150 exzentrische Schachaufgaben","1910","2Q3R1/1N1p1P1N/4k3/4b3/8/4R3/3PpP2/4K3","Rg4"],
+[13,"1\xba Moskovsky Turnaj","1992","3B3R/6N1/4K1kP/4p3/4p1r1/4P1P1/6R1/1Q6","Qb5"],
+[13,"1\xba Team Championship BSSR","1980","2N5/2p5/p7/N1kp4/K1p2P1p/7R/6P1/3Q4","Qc1"],
+[13,"200 Assorted Problems","1946","2k2qN1/R1P5/2r1pN2/3B4/b1p5/7Q/8/7K","Qh8"],
+[13,"200 Assorted Problems","1946","5k2/6R1/3N4/8/p1pB4/1q3BKp/5R2/Q4b2","Qb1"],
+[13,"200 Assorted Problems","1946","7Q/2R5/8/2qk1N1K/1B1p4/2P2NP1/5PB1/8","N5xd4"],
+[13,"200 Assorted Problems","1946","7R/8/4p3/2n1P3/6p1/4K2P/4N1kp/RB5b","Bh7"],
+[13,"200 Assorted Problems","1946","8/1K6/5P2/R2N2k1/1Q4PR/6P1/5r1r/bB6","Qe7"],
+[13,"200 Assorted Problems","1946","8/1K6/B2p4/kp5p/p1R4r/b7/3P4/2Q4r","Rb4"],
+[13,"200 Assorted Problems","1946","8/8/8/qp6/1ppP4/BR5P/RP5k/3K1Q2","Rf3"],
+[13,"200 Assorted Problems","1946","B3q3/8/2N3p1/4N3/2P1kpP1/3p2n1/3P4/4K3","Nf3"],
+[13,"200 Schachaufgaben","1883","2b3B1/8/1r3p2/5k1K/3qpp2/Q7/4R2B/3R4","Qe3"],
+[13,"200 Schachaufgaben","1883","7q/4Q3/8/1r2b3/N3k1B1/1P1R2P1/8/N3Kb2","Nc2"],
+[13,"200 Schachaufgaben","1883","8/3K1p2/2p2p2/2b1kp2/8/5B2/Q2P3P/2BR4","Qa3"],
+[13,"22th TT Z.Birnova","2015","B1K1Q3/8/3p3P/3N1kp1/3P2p1/6p1/2P3P1/8","Qh5"],
+[13,"23-i TK Zwjasda","1996","1B6/8/2QR1K2/7p/3R2Bp/2p3kp/2P5/7n","Rd1"],
+[13, "2me Match de l'Amiti\xe9","1971","8/8/8/3Pp3/3P1PBp/4k2p/2K4P/Q4R1N","Nf2"],
+[13,"2\xba Centurini Ty.","1922","b7/7p/1p3K2/1r1N4/3k2NQ/2R1R3/2n5/4n3","Kf5"],
+[13,"2\xba TT Revue F.I.D.E. - FIDE Album 1959-1961","1960","6R1/7b/2r4n/8/3P3p/Q3N1Nk/3R4/3BK3","Nd5"],
+[13,"2\xba Team Championship SSSR","1958","2B5/4r3/1NR4N/4k2p/1KP1b2P/4Q3/4n3/8","Rf6"],
+[13,"39th World Chess Solving Championship","2015","8/3p1K2/Bnp5/2NkP3/R2P4/8/P3Q3/7b","Qg4"],
+[13,"3\xba Torneo Mundial de Composici\xf3n de Ajedrez","1984","B1b5/8/3R1p2/1N2k1p1/3pPn2/6Q1/3B4/1K6","Qf2"],
+[13,"3\xba Torneo Mundial de Composici\xf3n de Ajedrez","1988","8/1N3K2/2ppR1p1/3B1p2/2pk4/5R2/7Q/2b5","Qa2"],
+[13,"4-J Far Eastern","1969","3qbr2/4b3/6B1/4R3/4P1kp/5R1N/5PK1/8","Rf7"],
+[13,"4\xba Youth Chess Composing Challenge ","2019","8/1nNpR3/3p4/N2P2K1/1Bbk4/8/1PP5/8"],
+[13,"4\xba Youth Chess Composing Challenge ","2019","8/8/4p3/4Rb2/1n1k1NN1/B2P4/rP2R2K/8"],
+[13,"4\xba Youth Chess Composing Challenge ","2019","b7/7p/4p3/R2P4/4kPQ1/1N1p4/3PP1K1/8"],
+[13,"55\xba WCCC Kobe (Jap\xf3n)","2012","8/b1B4b/q3N3/N2k4/2r1R2K/1Q3B2/5p2/8","Qc3"],
+[13,"5th Belgrade Chess Problems Festival","2008","Kn3N2/8/2kBB3/2PR4/P1R1q3/5Q2/8/5b2","Bc8"],
+[13,"5th Birnov MT","1985","2B5/2K2QN1/8/2BNp3/2b1k1Pn/8/1bP5/8","Ne6"],
+[13,"5th Birnov MT","1985","4kB2/4P2K/4P3/1N3p2/6R1/5B2/2r4b/3r3n","Rd4"],
+[13,"5\xba American Chess Congress","1880","8/K2R2B1/4R2r/2n2k2/1Q6/3P1N1N/2B1n3/8","Bd1"],
+[13,"62\xba WCCC Quick Composing Tourney","2019","1K6/1p4p1/2p2pb1/2B1k1r1/2Q5/8/4NR2/4r3"],
+[13,"64","1968","1N1n1K2/1p2P3/2Ppk3/q6b/4PQ2/8/8/2r5","c7"],
+[13,"64","1968","2r5/4B3/8/1P1k1N2/nP4N1/8/2P1QP2/b4K2"],
+[13,"64","1969","8/5Rp1/4pn1b/8/2K1k3/1Rn1N3/4pQ1B/8"],
+[13,"64","1970","8/1K1p4/1Bpb4/1k6/3R2Qn/3p4/2P3p1/7b","Qd1"],
+[13,"64","1972","5KQR/5NPq/4pk1p/4Npn1/5P2/8/8/8"],
+[13,"64","1972","6Q1/4p3/2PpP3/PPk5/8/K4N2/N3R3/5B2","Qd8"],
+[13,"64","1972","8/1Q1pp3/3Pp3/3Nk3/4N1P1/1P6/4K3/6BB"],
+[13,"64","1973","4QN2/2K1p3/1p1ppp2/4k3/7R/8/4n3/2n1R3","Qa4"],
+[13,"64","1974","4kr2/1bp1P3/2p2p1b/2B2QNK/8/8/B7/8","Qd3"],
+[13,"64","1976","1Q2b3/6B1/1N2p3/1q2r2k/5P2/1B1p2RK/8/8"],
+[13,"64","1978","8/p3Qb2/6Br/1p5r/3k1B1N/4N3/3K4/6n1","Bf5"],
+[13,"64 - JT 50 let Oktjabrskoi rewoljuzi","1968","K7/3p4/1p6/2pp4/1P1kBB2/Q1pP4/5P2/8","Qa7"],
+[13,"64 Shahmatnoe obozrenie","1969","1B6/K7/4p1PQ/3pr3/3p2kP/3N1N2/6B1/8","h5"],
+[13,"64 Shahmatnoe obozrenie","1973","8/2p5/p1Q5/2R1N3/n4p2/1k3r2/2p5/Kb2B3","Ra5"],
+[13,"64 Shahmatnoe obozrenie","1977","KBN2R2/p2k4/3n2p1/2R5/8/4Q3/2r5/4rB2","Rd5"],
+[13,"64 Shahmatnoe obozrenie","1985","1B6/5p2/5p2/5k1K/2p2Np1/2N2n2/b2b4/5Q2","Qg2"],
+[13,"64 Shahmatnoe obozrenie","1985","3Kn1BB/1b1N4/3k3p/3N3r/2Q4n/b7/8/8"],
+[13,"64 Shahmatnoe obozrenie","1985","8/3N1p1B/5K2/8/2pkpN2/3q3Q/1R1R4/4B3","Rb5"],
+[13,"64 Shahmatnoe obozrenie","1986","2rkq3/4RpPb/1N1Pp2K/8/3QN3/8/8/8","d7"],
+[13,"64 Shahmatnoe obozrenie","1986","8/4N3/3R1p1p/4pP1K/3Pk3/6Q1/1n2B2n/8"],
+[13,"64 Shahmatnoe obozrenie","1987","1qn5/1p6/6Rp/Q1Npk3/4p1B1/8/5B2/7K","Qe1"],
+[13,"64 Shahmatnoe obozrenie","1988","8/2K5/2pBp1p1/3k4/2nbn1N1/3R2P1/7Q/8","Qh8"],
+[13,"64 Shahmatnoe obozrenie","1988","8/6n1/pP6/p2N1p2/K1pk1B2/Q2p4/6B1/8","Bd6"],
+[13,"64 Shahmatnoe obozrenie","1989","3Q3n/8/Rn1N3q/bK1k3r/4R3/7B/8/B7","Bd7"],
+[13,"64 Shahmatnoe obozrenie","1990","3R1R2/2p5/4p3/3Pk3/1Q2pnK1/8/5B1p/b7","Bg3"],
+[13,"64 Shahmatnoe obozrenie","1991","R1Q5/8/1K6/8/1pRp1p2/1k1bbN2/3p4/3N4","Qh3"],
+[13,"64 Shahmatnoe obozrenie","1994","1B4Q1/8/8/1K1R1p2/1pNNk3/1B1n1p2/8/2b5","Ne6"],
+[13,"64 Shahmatnoe obozrenie","1994","b1nK4/8/1Rp3Q1/B1kpp3/R7/2N5/B7/8","Qe4"],
+[13,"64 Shahmatnoe obozrenie","1999","8/5b2/5B2/5Rp1/2N1k3/R2nN1K1/1r4n1/7Q","Rd5"],
+[13,"64 Shahmatnoe obozrenie","2010","8/2p5/K2p3R/2pkp3/4N3/3NP3/2R2P2/1B6"],
+[13,"64 Shahmatnoe obozrenie","2011","4N1B1/n7/Kp1Bp1p1/3k4/3p4/5R2/P1Q5/8"],
+[13,"64 Shahmatnoe obozrenie","2011","4n2Q/4NpPn/4p3/2P1k1p1/b3N3/4K3/8/8"],
+[13,"64 Shahmatnoe obozrenie","2012","2B5/8/2PN3K/3pk3/1B6/2p1N1p1/2P1R1P1/8"],
+[13,"64 Shahmatnoe obozrenie","2012","8/3Kp3/2p2b2/2Nk1N2/2pPp3/8/1p2n3/Q7"],
+[13,"64 Shahmatnoe obozrenie","2013","k7/1ppNp1p1/p1p1R3/1N6/8/3K4/p5Q1/8"],
+[13,"64 Shahmatnoe obozrenie","2014","8/6pp/b4kB1/1pB4p/1Q1P3P/8/4K3/1R6"],
+[13,"64 Shahmatnoe obozrenie","2016","2R5/3p2K1/1p2p1B1/1P2k3/3N3p/5R1P/8/6Q1"],
+[13,"64 Shahmatnoe obozrenie","2016","6b1/3N4/ppB5/k7/7r/P7/1PP4B/K1N5"],
+[13,"64 Shahmatnoe obozrenie","2016","8/8/1PN5/P2p4/k7/p1rPQ3/K1P5/3Bb3"],
+[13,"64 Shahmatnoe obozrenie","2017","2N5/4Bp2/pK2kq2/1Q4P1/4P3/5p2/b1N5/8"],
+[13,"64 Shahmatnoe obozrenie","2017","2Rrn3/2r5/8/8/2k1p3/K1NNP3/n7/B2Q4"],
+[13,"64 Shahmatnoe obozrenie","2017","8/8/b2p1K2/1p6/2p1kN2/1QpR2B1/6p1/4N3"],
+[13,"64 Shahmatnoe obozrenie","2018","1n6/Q3BRK1/3Pp3/2P4k/6p1/5p2/8/R1n5"],
+[13,"64 Shahmatnoe obozrenie","2018","3K4/1B6/1p1k3N/1r6/1P1NPPn1/1b6/5B2/8"],
+[13,"64 Shahmaty i Shashki","1901","8/4p1K1/2p1N3/2P1pk2/2P4P/5p1P/1Q3P2/8","Qb8"],
+[13,"64 Shahmaty i Shashki","1924","1Q1b4/1Pn1p3/4p3/3kPp2/5P2/4B3/3K4/5B2"],
+[13,"64 Shahmaty i Shashki","1925","1B6/8/8/p2K4/r1p4N/4k2p/2P1pNR1/4R3","Rd1"],
+[13,"64 Shahmaty i Shashki","1925","1R1Nk2K/8/3B4/1pN1P3/1r4P1/2b5/1p2Q3/8","Ne4"],
+[13,"64 Shahmaty i Shashki","1925","8/1K3N2/p7/2k2N2/4p1p1/1Q3nr1/4nR2/6B1","Ng7"],
+[13,"64 Shahmaty i Shashki","1925","8/2NpR3/3p2P1/4nk1K/8/4P2P/5PP1/5Q2","Qa1"],
+[13,"64 Shahmaty i Shashki","1925","8/4pN2/4Qpb1/n4p2/3kN3/2R4p/5K2/6n1","Rc7"],
+[13,"64 Shahmaty i Shashki","1925","8/8/pb6/qp6/1k1P4/2N5/2P5/2BQKB1b","Na4"],
+[13,"64 Shahmaty i Shashki","1925","Q2N4/3pR3/3p4/4nk1K/2P5/4P2P/5PP1/8","Qa1"],
+[13,"64 Shahmaty i Shashki","1926","3n4/N1kbPn2/P3p3/4P3/1R1R4/2K5/7Q/8"],
+[13,"64 Shahmaty i Shashki","1927","1B6/4pN2/4p3/2p2r1R/4k1B1/2Q3b1/5p2/5K2"],
+[13,"64 Shahmaty i Shashki","1927","6B1/K4R2/2ppb3/2Bkp3/N1p1p3/3P4/8/8"],
+[13,"64 Shahmaty i Shashki","1927","6K1/8/8/8/bbpR3B/4pk2/1QN1R3/2N2n2"],
+	],
+	[
+[16,"0-0","????","4Qrr1/8/8/1Rb2p2/1pPk1Pn1/3P1bN1/2PK4/8","Qa8"],
+[16,"100","1979","4Nb2/3pn3/Qp3p2/1B1k1p2/1P3p2/K7/bB6/4R3","Be2"],
+[16,"100 Problemas do Xadrez Brasileiro","1929","b2K4/8/3Qppp1/8/r3k1pN/2p3r1/6R1/2b2BB1","Be3"],
+[16,"100 Problemi di Scacchi","1878","5Q2/1ppNn3/2Bkp3/2b1N3/8/n5PK/1rR5/B7","Nb6"],
+[16,"1000 Sachovnic","1989","R1N3B1/3kPPb1/2p1Nn1p/2P2Q1P/2P4K/8/8/8","Qg6"],
+[16,"10th Birnov MT","1990","8/4Kpp1/3p4/1P1k1N2/R2P2p1/5p2/PnN1R3/7Q","Qb1"],
+[16,"10th Birnov MT","1990","8/n1p3p1/4Rbp1/1PPN4/1P1kB3/1K2p3/5p1Q/8","Ne7"],
+[16,"11th Birnov MT","1991","2B5/B3K3/8/2p1p1R1/pNkN4/P3Rp2/1P3r2/6Q1","Rexe5"],
+[16,"11th Birnov MT","1991","2R5/2N5/1p1P4/1p1pR1Q1/3k3n/1K2p3/N3n3/2b2B2","Nc3"],
+[16,"125 Schachmatnych sadatsch (Jwezki)","1908","1b2KB2/4N3/1p2p1p1/4k1Pb/Q2npp2/n3N3/8/8","Qc2"],
+[16,"12th Birnov MT","1994","8/5p2/RNBp1p2/1pkPnp2/3p1B2/P3N3/8/7K","Nec4"],
+[16,"13\xba Birnov MT","1996","BK1B3b/3R1r1b/4p2N/1pP1k3/4pN2/4Q3/8/1q6","Qg3"],
+[16,"150 Schachkuriosit\xe4ten","?","8/1Rppr3/2k2B2/2Nqp3/2P1B3/2R2N2/1KP3Q1/8"],
+[16,"150 exzentrische Schachaufgaben","1910","Q1qr4/3p4/1p1P4/2kB2R1/8/N1PP3p/3n3r/K7"],
+[16,"17\xba Russian Championship","2012","2K1N3/p7/r1kp4/p7/Pn1B4/3PpR2/5bR1/7Q","Rf6"],
+[16,"17\xba Russian Championship","2012","4r3/b1Qb4/1p1N4/4Nr1p/1R3P2/2B1k3/4Pn2/5K2","Ne4"],
+[16,"18\xba JT Z.Birnow","2005","2K5/2B5/8/p1QN3B/5p2/1p1N3R/R1rkn3/1n1r4","Qf2"],
+[16,"18\xba Team Championship Rossi","2013","q6B/3N4/4p3/4R1pQ/3kNp2/2p2R2/2P2P2/5B1K"],
+[16,"1950","1950","4r1k1/1p3pp1/p1b3q1/5N2/1Q2P3/2P5/PP6/1K5R","Qf8+"],
+[16,"1st Friendship Match","1963","3R4/8/p1B1p2n/k1K1N3/p1P4B/1b2N1Q1/5R2/n7","Bb5"],
+[16,"1\xba Challenge-tv","1984","2bB1K2/4NBP1/7p/4rQP1/4Rqrk/8/7P/6N1","gxh6"],
+[16,"1\xba Concurso Nacional Espa\xf1ol","1917","3K4/8/3NpR1P/3pkp2/1P1Rp3/4r3/6NP/2B3Q1"],
+[16,"1\xba Concurso Nacional Espa\xf1ol","1917","3rBb2/2R1R3/b2k3r/6n1/5N2/4K2n/1B1N4/qQ6","Qd1"],
+[16,"1\xba Concurso Nacional Espa\xf1ol","1917","4r3/1Np5/2N1Pp2/P2kpQ2/r2p4/B2B4/7p/7K","Bc1"],
+[16,"1\xba Maroc \xc9checs","2011","rn2B3/nR2p1N1/2pkP3/3p1K2/b2Q4/1p6/8/2b5"],
+[16,"200 Assorted Problems","1946","1K6/Q3NpN1/2pk1r2/1p2rp2/4p3/4R3/5P1B/5b2","f4"],
+[16,"200 Assorted Problems","1946","3nr3/2P1r2p/7Q/qkN3R1/1p4pK/1P2B3/8/7B","Qa6+"],
+[16,"200 Assorted Problems","1946","8/1K2p3/4p1B1/2NP1q2/3B1P2/1N5p/n1k1P3/2b2Q2","e4"],
+[16,"200 Assorted Problems","1946","8/8/4N3/5Rp1/2P1p1P1/1PRpkP2/3p1N2/1q1Q1K2","Nxd3"],
+[16,"200 Assorted Problems","1946","Q6r/b4b1p/B3pp1N/4k1n1/5R2/8/1P3P2/6BK","Rd4"],
+[16,"200 Schachaufgaben","1883","1R6/2B3Rp/3p1kNb/1p1Kp1p1/5p2/2Q3N1/8/q7","Nxe5"],
+[16,"200 Schachaufgaben","1883","2R5/8/brP2K2/1p6/4pN1Q/BPk1r1p1/3p4/3B4","Kg6"],
+[16,"200 Schachaufgaben","1883","8/8/rpn1B3/pk2qN2/p2bN3/P7/2P1b3/1K5Q","Qh5"],
+[16,"200 Schachaufgaben","1883","8/p3prp1/2p5/n2R1P2/rQN1k3/p7/6K1/B1N5","Kg3"],
+[16,"22th TT Z.Birnova","2015","8/5PK1/2rN4/1RPk2NR/8/B1Qp3p/2bn4/4r3","Kf6"],
+[16,"22th TT Z.Birnova","2015","8/8/2P1p3/p3B1R1/P2Pkn2/1Q1p1p1p/1N3K1P/8","c7"],
+[16,"2nd Azerbaijan Copa de Composici\xf3n de Ajedrez","2015","1B6/2N1pK2/7p/4NR2/nP1pk1P1/2pRP3/2P5/8","Nd5"],
+[16,"2nd Far Eastern","1964","8/1P6/B7/PK1P2P1/P1R4B/2p1p1q1/1b2k3/1N5Q","Kb6"],
+[16,"2nd Israel Open Ty.","2015","1KN5/2p5/kN6/1b4R1/pbR5/Q7/nP6/4BB1r","Nxa4"],
+[16,"2\xba Torneo Mundial de Composici\xf3n de Ajedrez","1967","3KR2b/2ppB3/n7/3Pk3/2p1P2P/4Q3/3Pn3/1B6","Qh6"],
+[16,"2\xba Torneo Mundial de Composici\xf3n de Ajedrez","1983","8/8/8/B5PB/Q1Knp1R1/8/1p1Pk1Np/1Rn4N","Ne3"],
+[16,"2\xba WM der Senioren","1992","8/8/2BBpq2/1R4p1/1K1kP1n1/1R4p1/2PPpn2/8","Rc3"],
+[16,"32 Personaggi","1956","4K3/3rPr2/2RPkPR1/4p3/2P1N1P1/1n5n/4P3/8","e3"],
+[16,"32 Sverdlovsk Ty.","1993","rR4q1/1B1k3b/1P6/3NRN2/7b/pKp5/4P3/3Q4","Kb4"],
+[16,"39th World Chess Solving Championship","2015","KB2N3/4prR1/2B1k3/3p1p2/8/4NQ2/b3nR2/4r3","Nxf5"],
+[16,"39\xba Deutsche Meisterschaft im L\xf6sen von Schachproblemen","2015","BRK5/p3B2p/3N4/rpk5/3q2Rr/5N2/5Q2/b7","Qa2"],
+[16,"3\xba Concurso Nacional Espa\xf1ol","1919","3b4/2N5/4R3/1p3kpp/pr5R/7P/p4N2/B5QK","Qf1"],
+[16,"3\xba Concurso Nacional Espa\xf1ol","1919","bn2n3/8/2k1B3/BR3N2/Pp2p3/2bN2KQ/5P2/8","Qh8"],
+[16,"3\xba FIDE World Cup in Composing","2013","2r5/1N6/3R3q/2Rp3r/1NBk1p2/1p2bP2/8/3KQ3","Nxd5"],
+[16,"3\xba FIDE World Cup in Composing","2013","4QB2/8/1p5p/N4p1r/3kPp2/1p3R2/1K4N1/nb6","Qb5"],
+[16,"3\xba FIDE World Cup in Composing","2013","4b3/2P1B3/3PN3/Rq1rk3/5pQ1/3P2pK/3nN3/8","N6xf4"],
+[16,"3\xba Torneo Mundial de Composici\xf3n de Ajedrez","1984","8/3R3b/r2pP2p/2p1kp2/1pQ4B/1p6/p3K3/7B","Qd3"],
+[16,"40 Rokov Plr","1984","5N2/1K3R2/3N1P2/1p1kP3/3rp3/4P3/6Qb/B1R3n1","Rd7"],
+[16,"40 Rokov Polska","1985","2R4K/Q2p1p2/1n6/2n4R/3kB1NB/b2P4/3P4/5r2","Nf2"],
+[16,"400 Jahre Kuibyschew","1985","2brN2b/B7/7R/5pK1/2P1kP2/3p4/4N1P1/1B5n","Rh3"],
+[16,"4th FIDE World Cup in Composing","2015","b7/2K3P1/4P2r/2pkN1P1/R1NP4/3Q1P2/4p1n1/8","Qf5"],
+[16,"4th Torneo Mundial de Composici\xf3n de Ajedrez A2","1989","6Kb/3pQ3/2b2p2/2Bk4/4R1N1/1pR3n1/8/1q1r1n2","Qxf6"],
+[16,"4\xba Team Championship BSSR","1993","K2n4/p6r/N3P3/2Bk1N1p/Bp2R3/3PR3/1q6/8"],
+[16,"4\xba Torneo Mundial de Composici\xf3n de Ajedrez","1992","2qR4/N6B/1n1bPP2/3k3K/1P3P2/2B2N2/1P6/7Q","Qb1"],
+[16,"4\xba Youth Chess Composing Challenge ","2019","2N2br1/1n6/8/1B1k1P2/N2p1P2/1p2p1p1/1p4K1/1Q6"],
+[16,"4\xba Youth Chess Composing Challenge ","2019","8/1B3pq1/1n1B4/3P2p1/3k3r/6N1/NP2PP2/K1R5"],
+[16,"4\xba Youth Chess Composing Challenge ","2019","K1Rnr3/4p3/N2p4/3k3N/1P1B3Q/1r3R1B/3n4/8"],
+[16,"4\xba Youth Chess Composing Challenge ","2019","N1R2n1r/1n4B1/R7/3k1B1N/2p2PK1/4p3/8/3rb3"],
+[16,"50 Rokov L. Lacneho","1976","4K3/1p5Q/3b4/3NRPB1/1PPk4/3P2n1/1P1R4/7r","Ne3"],
+[16,"55\xba WCCC Kobe (Jap\xf3n)","2012","8/2p1R2p/2Q5/3rN3/4k1Pp/3pPn2/3P1P1p/7K","Nf7+"],
+[16,"5th Belgrade Chess Problems Festival","2008","5BRn/p7/Rb3k2/4p1pp/3N1r2/1B2N3/5Q2/7K","Ndf5"],
+[16,"5th Belgrade Chess Problems Festival","2008","5N2/K2P4/2kBP3/2PR1P2/P1R1q2b/3Q4/8/3n3B","Qb3"],
+[16,"5th Belgrade Chess Problems Festival","2008","6n1/R6B/2p4n/R2pk1N1/1Q2NppB/8/2K5/b7","Nc5"],
+[16,"5th Belgrade Chess Problems Festival","2008","R2N4/1p2Np2/1p5r/p5R1/2kPp3/2P5/2Q5/1Kn5","Nf5"],
+[16,"5th Birnov MT","1985","2KN2B1/8/n2pp2p/3k4/3Pp3/1Pp4q/N4B2/6Q1","Qg7"],
+[16,"5th Birnov MT","1985","6Rb/2B1p1nN/Q3R2r/1p3krP/6p1/2N5/8/1K6","Qc8"],
+[16,"5th Birnov MT","1985","K3Q3/3N4/1pPPp3/3k4/PB6/n3PPn1/1N2P3/8","Nd3"],
+[16,"5\xaa FIDE World Cup","2017","8/1b3Q1K/N2p4/6p1/R2Bk3/6p1/n1P1Nb2/5R1n"],
+[16,"5\xaa FIDE World Cup","2017","b3r3/b1B5/5P2/3kP3/1PNN1p2/8/P7/1QRR1K2"],
+[16,"5\xba WCCT - FIDE Album 1995-1997","1997","2N2N2/Pp6/RBk2n2/8/1p2PP2/2n4K/6R1/5B1Q","Rc2"],
+[16,"64","1969","5r1r/4Qp2/3N3p/7p/5PkN/2b3P1/2n1P2K/5b2"],
+[16,"64","1969","6bB/5p2/1p1n4/1Qp2P2/1p2Nk1P/5pNK/5P2/8","Qc6"],
+[16,"64","1970","3b3r/4pp1B/1p2kNn1/3R4/4P2p/Q3K3/8/B4R2","Kd2"],
+[16,"64","1970","5qb1/1N2p3/8/p4r2/k1BP1r2/1pP2n2/1K2Q3/6b1","d5"],
+[16,"64","1970","6nK/6Q1/r2Pk3/2P5/p6N/7N/p4r1B/1BbR4","d7"],
+[16,"64","1970","r6B/N1r5/2b2R2/1pQ1R3/2P5/1Nkn4/8/1K1Bb3","Re3"],
+[16,"64","1971","1b6/1b2R1K1/5PR1/p7/5k2/r3n3/1Q1r3P/1BB1N3","Qb5"],
+[16,"64","1971","N2n2KB/P1Q5/r2p4/1p1k4/8/qR6/1N2R3/rB6","Qc1"],
+[16,"64","1972","6nK/6p1/1Qp1bp2/3kN3/2NPp1B1/q5p1/8/2R5"],
+[16,"64","1972","8/2p2N2/1pP3n1/1R4pr/4kpQ1/3pP3/3P3p/7K"],
+[16,"64","1973","5R2/8/2p5/R1Ppp3/1pk5/bp2p3/1p2K3/1B1N3Q","Qh8"],
+[16,"64","1973","5nB1/8/K3P3/1P1P1Q2/2kP1p1R/R1pN1NP1/8/8","d6"],
+[16,"64","1974","1n1B2B1/2R5/8/1N1Nkp1n/r7/b1p2R1b/7K/1Q6"],
+[16,"64","1974","3BRR2/2K2n2/2p3bn/5N2/3N1kpQ/7p/2r4b/8"],
+[16,"64","1974","8/K3B3/p3p1Np/2QPNk2/2R4p/8/4P2b/2n1q3","Qb6"],
+[16,"64","1975","3r4/3n1q2/2NRNb2/r5p1/3pk1P1/8/p2K1Q2/5b2"],
+[16,"64","1975","4nR2/p3r3/1n5Q/p3kP2/1N5R/3p1r2/K1N2P2/8","Qc6"],
+[16,"64","1975","K1Q1b3/1NR3B1/6pr/n2k4/3PN3/1n1P4/2Pb4/8","Qg4"],
+[16,"64","1976","1n2Nrn1/3p3R/4k3/1pr2N2/4B3/b1Q5/K1P1R3/8","Qd2"],
+[16,"64","1976","3n4/B7/1r1N1Kp1/1Pk2b2/n2Rp3/8/2N5/bR1Q4","Rb4"],
+[16,"64","1977","1Q4r1/3N1pq1/4p3/2pp1p2/2Bkp3/1p1P4/8/1K1N4","Qh2"],
+[16,"64","1977","7N/r1R1P3/3P1P1p/1Qp2r1k/8/p3Np2/5B2/K7"],
+[16,"64","1978","5bq1/B7/K2p1p2/5p2/ppk2p1r/1p1R4/8/3Q1b2","Qf3"],
+[16,"64","1978","7R/5Q2/1p2pPp1/5k2/R1p5/2Kp1pBN/5N2/1B6"],
+[16,"64","1978","8/3r4/1b2P1N1/4pPR1/1QB1k2P/1p3N1R/3P4/7K"],
+	],
+	[
+[21,"1.DDR Meisterschaft im Problemschach","1981","B1rR4/2Pb1r2/1B6/2RPb1N1/1p1k1p2/q1pN4/4PK2/n3n3","Nxe1"],
+[21,"100 und ein Schachproblem von Siegfried Brehmer","1996","6K1/N6P/p2p2Q1/3Pk2r/Rn5N/b1PP4/5Pn1/4rRqB","Nc8"],
+[21,"103\xbaT.T. SuperProblem","2014","B3r3/2Bpn2Q/3r1p1p/2Npkp1K/8/3pPp2/3PNP2/4n3","Nf4"],
+[21,"10th Birnov MT","1990","1b1N3K/1R4p1/r1p1N3/2P1k1P1/1P1R2p1/3Pp1P1/1q4n1/B4Q2","Re7"],
+[21,"10\xba WCCT","2016","5b1r/4pR2/K3B1nr/1PR3P1/Qpp1k2p/2Pp4/3P2p1/6N1"],
+[21,"10\xba WCCT","2016","7r/3Pp2p/rP2Q2K/2kNP1N1/1pPpB3/1P6/3n4/2b1Bb2"],
+[21,"12 Komandnoe Pervenstvo Ukrain","2002","1b6/r3Qp1n/2B1P3/1NPNkr2/3pPRp1/2q1p3/4p1K1/4B3","Ndc7"],
+[21,"12th Birnov MT","1994","2r5/2p1PN2/Q5PP/3k1NKR/1p3pRP/1P1bB3/2B4b/1r6","Kf6"],
+[21,"13th Birnov MT","1996","1B5K/3B4/Np3p2/qr1kp3/Rb4nR/2PbP3/2PN1P2/3Q4","Ne4"],
+[21,"150 exzentrische Schachaufgaben","1910","b3RbB1/4rN2/B5n1/7N/Qp2k1P1/1N3n2/B1n5/3NnB1K","Bc8"],
+[21,"15th Birnov MT","2000","5B2/3rr3/p4P2/n1PpR1Qn/3kN1p1/1bR3P1/1Pp2K2/5B2","Nd2"],
+[21,"15th Birnov MT","2000","8/1P1Rp2K/r2PpP2/2pPk1P1/p4pP1/1bRQ4/B1N5/b7","dxe6"],
+[21,"16\xba Foerderungsturnier des DSV","1987","7q/2PPP1p1/1B6/2K5/rp1N1R1n/6nQ/2pP2p1/1b3BkN","Kd5"],
+[21,"17\xba Slovak Chess Solving Ch.","2009","3R4/2p5/2p2p2/P1P2Np1/B1kPK1p1/1NBrR1P1/P2P1P2/8","a3"],
+[21,"19\xba JT Z.Birnow","2007","Nn6/1q2PB2/3b1p2/1ppP1P2/rrkN2K1/1RppQ3/8/1R6"],
+[21,"1\xba Azerbaijan Copa de Composici\xf3n de Ajedrez","2013","b1N5/B2pPnK1/p6Q/3k1P2/1Pp1NPP1/4P3/1p2P3/1q2b3","Qxa6"],
+[21,"1\xba Concurso Nacional Espa\xf1ol","1917","5N2/2q1B1pp/2p5/NP2k1P1/2P1p3/4P1nB/1K1R1R2/5bQn","Kb3"],
+[21,"1\xba Concurso Nacional Espa\xf1ol","1917","6Q1/1p1pp2N/3P3b/1p2pRrR/n3k3/4P2B/4PP2/K1N2n2"],
+[21,"1\xba Concurso Nacional Espa\xf1ol","1917","7Q/1q1nB1N1/1N2rp2/1pp1kpR1/1pP1p3/1K1RP1n1/5P2/8","Qh1"],
+[21,"1\xba Concurso Nacional Espa\xf1ol","1917","n7/3N2pp/3p3q/1p5r/kP1p4/p5r1/Q1P2bPp/1R1b3K","Qg8"],
+[21,"1\xba DDR Meisterschaft im Problemschach","1981","q3R1n1/5nK1/1p2Q3/B1p1N1p1/3kPN1R/1r6/3P1P2/1B3b1r"],
+[21,"1\xba FIDE World Cup - FIDE Album 2010-2012","2010","3Rrb2/pQP1P1P1/3p1p2/2BR1p1b/2k1n3/1p3B2/1P6/4N1K1","Nd3"],
+[21,"1\xba Int. Mannschaftsturnier","1964","7b/2p1Q3/2p5/2Pkp3/pR1p1pP1/P2p3R/1K2N3/3B1rBb","Rh5"],
+[21,"1\xba Int. Mannschaftsturnier","1964","r6b/2p1Q3/2p5/2Pkp3/pR1p1pP1/P2p3R/1K2N3/3B2Bb","Rxd3"],
+[21,"1\xba Israel Open Ty.","2013","1B2r3/1BN2p2/r2q3p/1R2Pp2/2P2k1P/3Q4/p4P2/b2KN1R1","Rg7"],
+[21,"1\xba Israel Open Ty.","2013","2b3qQ/2p4p/1pR2BP1/3nPk2/1p6/1NpPpPR1/K7/5B2","Rc4"],
+[21,"1\xba Israel Open Ty.","2013","b7/B1pB3p/PnP5/P1Nk1KpQ/R1N2P2/2P4R/8/n1b5","Kxg5"],
+[21,"1\xba Maroc \xc9checs","2011","1bbn1N1R/1r1Pkrp1/2pppp2/5P1B/4N3/B2R4/4n2K/8"],
+[21,"1\xba Tic Nbs Ids","2000","n2rR3/2p2pKp/1p4br/b2NRB2/3k1p1B/Q4p2/1N5q/8","Ne3"],
+[21,"1\xba Torneo Mundial de Composici\xf3n de Ajedrez","1975","3R2q1/r1n5/5p2/r3kP1R/PPQ4p/NK3BP1/4NP1B/7n","Bb7"],
+[21,"1\xba Torneo Mundial de Composici\xf3n de Ajedrez","1975","B7/1NK2p2/1ppN3r/1P1kpP2/3PR3/1P1P2b1/b1r3Q1/4q3","Nc4"],
+[21,"1\xba Torneo Mundial de Composici\xf3n de Ajedrez","1975","BB1R4/n2pppN1/2r5/5R1K/p2pk1N1/3pb2p/q7/4Q1n1","Re8"],
+[21,"1\xba Youth Chess Composing Challenge","2016","4N1br/3P1P1p/3P1P2/n3k3/4PN2/p3P3/3pp1BK/1nBQ4"],
+[21,"1\xba Youth Chess Composing Challenge","2016","qn1b4/p1PpP3/8/3kNK1p/1PN2P2/2P3pr/5pRr/7B"],
+[21,"200 Assorted Problems","1946","3N3B/4p3/qrp3RK/br1PPP2/1p1kN3/1Pp5/2P2P2/4R3","Rg4"],
+[21,"200 Assorted Problems","1946","4B3/N2nQp2/rrPn1P2/3k2K1/R2B4/1P2pP1b/2N5/2R3b1","Bc5"],
+[21,"22th TT Z.Birnova","2015","1N1R4/2p1P1q1/r1pPNRp1/2pBk1p1/8/3n1Q2/8/1bn2KB1","Nf4"],
+[21,"2nd Israel Open Ty.","2015","B7/1r1NPKp1/2ppP1P1/3k1prR/1P1Np3/2R2p2/5B2/7Q","Nxc6"],
+[21,"2\xba International Team Match","1970","6Nn/b1BPrpKP/2n2Q2/8/2P1k2N/1R1Rp3/1q5p/1b3B2","Bh3"],
+[21,"2\xba International Turnira Karlovackog Kluba","1925","q2Nb3/n2Rp3/3P3r/1pRPk3/1p3p1B/2pB3p/3P3K/6Q1"],
+[21,"2\xba Internationales Problemturnier Berliner Arbeiter Schachklub","1927","1r4R1/4PpBp/1Qp3kr/7p/7P/7K/pbp1NR2/q2b1n2","Qb3"],
+[21,"2\xba TTFIDE-Revue - FIDE Album 1959-1961","1960","4NK2/3BpP1P/8/NqPPk3/3RP3/2R1QPp1/b6r/B4r2","Rb3"],
+[21,"2\xba Torneo Mundial de Composici\xf3n de Ajedrez","1983","5B1K/6Pp/Bb4q1/R2P4/2PkPP2/2NN2R1/2PP4/nQ1b4","Nb4"],
+[21,"2\xba Torneo Mundial de Composici\xf3n de Ajedrez","1983","5Kn1/R6N/r1p1k2P/2P2p2/1P1P1B2/b2N4/b5QP/2n3rB","Bb8"],
+[21,"30 dnei","1931","r5N1/pbp2P2/Qqn1k1P1/p5P1/r3BP2/BN2R3/6K1/3R4","Ne7"],
+[21,"39th World Chess Solving Championship","2015","1K2Q3/1N6/B2P1p2/3rbP2/n1p1k1n1/2PR1R2/b5PB/3Nr3","Qc6"],
+[21,"39th World Chess Solving Championship","2015","1b4R1/1K4N1/4Rp1r/2Q2pPp/3N1k1p/4pP1b/1BP2n1P/8","Rxe3"],
+[21,"39th World Chess Solving Championship","2015","2Q5/1p3p2/3pRP2/1P1k2p1/4N1N1/B1Prbn2/1n1pP3/5R1K","Nxd2"],
+[21,"39th World Chess Solving Championship","2015","q7/2rpB2p/pN6/R1rbkBP1/7N/p4pK1/2P1PP2/1Q6","Qb4"],
+[21,"3\xba FIDE World Cup in Composing","2013","1N1q4/3Rp1p1/N1Br4/1pR1n3/3knpQp/B1p4r/2K2P2/8","Qe6"],
+[21,"3\xba FIDE World Cup in Composing","2013","1RN3R1/p2pP3/rn3B1K/pBkP4/b1p5/Np2P3/1P1Q4/8","Rg5"],
+[21,"3\xba FIDE World Cup in Composing","2013","8/6B1/3Q4/2PpNppK/2Rpk1p1/6P1/r1nPb1P1/1B2R1n1","Nxg4"],
+[21,"3\xba Team Championship Ukrainy","1971","2r2bq1/1B6/1Kbp1P2/R2N2p1/1RP1k1P1/2p3Q1/4P1N1/2rn4"],
+[21,"3\xba Torneo Mundial de Composici\xf3n de Ajedrez","1985","1n1rR3/1B3p1b/1p6/p1P3rR/P2k1p2/QK1N4/1N3P1n/B7","Nb4"],
+[21,"4th FIDE World Cup in Composing","2015","8/3P4/pP2P3/rkN1K1R1/p1N5/P6n/nPb1QBB1/2R4r","Nd3"],
+[21,"4th FIDE World Cup in Composing","2015","8/7B/KPp4Q/2prp3/1p2p1N1/2pkPPp1/R1R3P1/N3B3","Ra4"],
+[21,"4\xb0 Turnier der S\xe4chsische Arb.","1930","3N2BB/8/r1p2P2/r1P4R/p2k1P1Q/1np1R1N1/1n3P1K/5b2","Qg4"],
+[21,"4\xb0 WCCT - FIDE Album 1989-1991","1992","1r1R4/3N3K/1qp3p1/b2R3n/bnN1kP2/4BrPB/Q3p3/8","Qxe2"],
+[21,"4\xba Congreso Nacional Espa\xf1ol - FIDE Album 1914-1928","1920","1N3qb1/1r1B2p1/3p2R1/n1Pnk1N1/2R3PK/7p/1b1Q1p2/4r3","Be6"],
+[21,"4\xba FIDE-Turnier","1962","nB3N2/1p2r2p/Rrk3qR/P4Q2/b1NP4/1B1n4/3P4/1K2b3","Na3"],
+[21,"4\xba Youth Chess Composing Challenge ","2019","1BB1KR2/rp2P1p1/1Q6/3p2p1/N3k3/1R2p3/2n1p3/1b1qn1r1"],
+[21,"4\xba Youth Chess Composing Challenge ","2019","5B1K/6p1/R1pppnQp/2rPk3/1n3R2/2Pr1pP1/3N4/2N5"],
+[21,"5th Belgrade Chess Problems Festival","2008","3n2Q1/2r1p2N/p1N1P3/Rq3k2/2B1p1pr/6Pn/1B2R2p/7K","Ne5"],
+[21,"5th Birnov MT","1985","1B3N2/3p2r1/8/2bPnB2/bR1r1kPQ/2R2P2/3PPp2/K2n4","Bh7"],
+[21,"5th Concurso Nacional Espa\xf1ol","1921","8/2p1r2b/3r3N/3pb2Q/1R1Pkp2/R3N3/2P1p1PB/1B4nK"],
+[21,"5th Concurso Nacional Espa\xf1ol","1921","b7/2p5/qb3Bn1/p1r1Rp2/5k2/r1n3RK/p2Np1B1/Q3N3","Nb3"],
+[21,"5\xaa FIDE World Cup","2017","3BR3/rBp5/2p1b3/nN2kp1K/4PRp1/3p4/1N1Qp2b/1q6"],
+[21,"5\xaa FIDE World Cup","2017","5K2/2R1N1p1/b3k1Pp/8/2p1p1pP/n1Q3B1/qb1P1P2/1R3B2"],
+[21,"5\xaa FIDE World Cup","2017","r5n1/pR1B4/3R1NpQ/2P1k3/4P3/1Kp3P1/1nPb1r2/4q1B1"],
+[21,"5\xba Team Championship Belarusi","2001","6nK/p3Nprn/R2B1k2/3p1B1P/2pP3P/2p2N2/1q6/r4R2"],
+[21,"5\xba Team Championship Belarusi","2001","6r1/1qPQBp2/3P1N2/4k1bR/1P5r/2P1P1P1/B2N2n1/2K1R3","e4"],
+[21,"5\xba Torneo Mundial de Composici\xf3n de Ajedrez","1997","8/b1Nb4/5R2/1pp1kpB1/2Rr3p/3pP1p1/KQ1N1n1q/7B","Qxb5"],
+[21,"5\xba WCCT","1996","7B/2K5/3QPN2/1pPPr3/nN1k1n1R/5p2/B1RrpP1b/8"],
+[21,"5\xbaTorneo Nacional Espa\xf1ol","1920","1N3qb1/1r1B4/3p2R1/n1Pnk1Np/2R3PK/7p/1b1Q1p2/4r3","Be6"],
+[21,"6 X 60","1978","5rq1/P4pQr/kNP3P1/2P4p/1K6/1p1R2B1/bPP1R3/5B2","Re6"],
+[21,"64","1968","5K2/5Q2/8/3BP3/3pR1p1/p2kBbRn/N1pp2p1/1nb2rN1","Qg6"],
+[21,"64","1968","rbbK1R2/1P1nNPn1/NpP1k2r/4P3/7p/Bp6/5Q2/4R3"],
+[21,"64","1973","1q3rQ1/2N1b3/2pP4/BP5R/4NkB1/r4p1K/bn3P1n/4R3"],
+[21,"64","1973","rn1R4/p6p/nBp1NN2/2P1kPQ1/8/2rPKP1q/4R3/4b3"],
+[21,"64","1975","3R3B/2p2N2/2n1r3/2PPP1P1/1b1kN1R1/1Q3nK1/3P1P1p/7B","Qc2"],
+[21,"64","1975","4Q3/q6r/4PB1p/p1pp1p1K/2B1k3/1NR3R1/4NnPn/2b5","Rcd3"],
+[21,"64","1975","K1R3n1/4p1q1/2R1P1N1/3kp1Q1/p3p3/2P2N2/1P3rn1/1Brb4"],
+[21,"64","1976","2R1B3/b3PK2/r2BR1N1/3k1p1p/1p5r/1P2pP1b/2N1P1Q1/8","Qg5"],
+[21,"64","1976","2q4b/2p5/2p3p1/2R2PB1/R2Pk3/1Q2N1p1/2p1pn2/1nKbN3"],
+[21,"64","1976","3rN2R/N1pkP2R/1p3PP1/1q1n1KP1/Bp1Q4/2n1p3/8/b7","Qg4"],
+[21,"64","1978","5r2/p3rNQB/2R5/1P1kp3/1PN2b2/1pBnP3/2RK2p1/2n5"],
+[21,"64","1978","K3Q3/5R2/2B1p3/3ppP1r/2PPkb1p/4P1n1/5P1N/B2RN3"],
+[21,"64","1978","Q6q/2p3b1/1pR4p/3k1P2/p3R1P1/1P1ppKP1/rn4B1/B7","Re7"],
+[21,"64 - FIDE Album 1968-1970","1968","Q3b3/3p3B/4pPq1/1p2N1rp/n2k1NpK/1P2R3/r3P3/6B1","Qb8"],
+[21,"64 - JT 50 let Oktjabrskoi rewoljuzi","1968","1b5r/P6B/1pQ3n1/Nr2k2p/2p2R1n/5p2/b1PB1PPK/8"],
+[21,"64 - JT W.Lenin-100","1970","1n5q/4p3/1Pp1kP1N/K6p/2N1P3/P3Pp2/B4Q1r/B2R3b","Qg3"],
+[21,"64 - Match Moskwa-Leningrad","1933","q4B1r/2P1R1b1/1RPkB1p1/2p5/b2r1PP1/N1N5/7Q/K2n4","Bf7"],
+[21,"64 Shahmatno-shashechnaja gazeta","1936","3R1R2/2p1N2K/3np3/2B1kpNp/b4n1Q/3p4/2pp1p2/2rq4"],
+[21,"64 Shahmatno-shashechnaja gazeta - Chigorin MT","1939","2n1r3/2R2Npn/K2pk1P1/2P1P2P/p2r2P1/1R4Q1/B2N4/B7"],
+[21,"64 Shahmatno-shashechnaja gazeta - Chigorin MT","1939","3bn1b1/2N5/6BB/1qP3RP/5k2/4rppP/4p1R1/2N1n1QK"],
+[21,"64 Shahmatno-shashechnaja gazeta - Chigorin MT","1939","q2Rr2B/p2N4/4np2/2Qr4/2P2N2/1Pkp1n1R/3p4/K2B3b"],
+[21,"64 Shahmatnoe obozrenie","1974","2K1nn1r/p4Q2/2N1p3/1p1pp2q/1Pk1N3/2pR4/1RPb4/r7","Qf1"],
+[21,"64 Shahmatnoe obozrenie","1974","2K2n2/1pBB3Q/1p2Pp2/3k2Pb/1PR1Rr2/3P4/2r1P3/3N2b1","e3"],
+[21,"64 Shahmatnoe obozrenie","1974","2N2BB1/2b2n2/3p1p2/n4R2/3kP2R/r4P2/bP1NPP1K/3Q4","Na7"],
+[21,"64 Shahmatnoe obozrenie","1979","1K1R3B/1b4r1/2p4r/nPRpPp2/1PBk1N2/3P4/1b3P2/4Q3","Bxd5"],
+	],
+	[
+[26,"200 Assorted Problems","1946","b3QR2/3P3P/1p2B1pr/1p2B1Pp/1Rq1k1r1/1PPN2p1/N1K1P2b/6n1","Bd4"],
+[26,"2nd Israel Open Ty.","2015","Q1r1R1Br/p4p2/2p2p2/1PpkN1nn/KP2NB2/1P1pPP2/8/3R1q1b","Nxd3"],
+[26,"2\xba International Turnira Karlovackog Kluba","1925","NQ6/p4p1n/2PP3r/1bkPRPNq/6r1/PPBpbB2/Kn5p/2R5"],
+[26,"3\xba FIDE World Cup in Composing","2013","K2R1N2/1P4b1/4p1n1/3PkpP1/3pB2n/3R4/prpNpQPP/B1r2b2","Qe3"],
+[26,"4th FIDE World Cup in Composing","2015","3rb3/1Pp1N1BB/2P1PK1p/R7/1ppk1P1R/bqrNpP2/2n1p3/2n5","b8=Q"],
+[26,"64 Shahmatnoe obozrenie","2010","BR1r2qB/p4n1Q/3p3R/rp1Np3/P1kPp3/PN6/Kn1PP3/6bb"],
+[26,"64 Shahmaty i Shashki","1927","6BQ/BP2K3/pRp3p1/4N3/RN1k1P2/qp3pP1/1PnPrp2/n1r1b3"],
+[26,"64 Shahmaty i Shashki","1928","1B6/3p2P1/N1p2n2/2pk1Pb1/pR1PnR2/1rP2B1K/Q2p1pPP/3Nr3","Bh5"],
+[26,"64 Shahmaty i Shashki","1930","1Q1n4/1Nr4B/pP1pPp2/Rb1pkPp1/2p1r1P1/2P1N1KP/6PB/4R3"],
+[26,"64 Shahmaty i Shashki","1932","2Q1R3/4nK2/1p1p3p/4N1br/R1p1k1Pp/2PrpN2/bnPP3B/5q1B","Nxc4"],
+[26,"7\xba Torneo Mundial de Composici\xf3n de Ajedrez","2003","3R1rB1/2BP2b1/Kn6/1Pp2b2/3k1PRN/p1p1pP2/Q1PPPr2/n1N5","Re8"],
+[26,"7\xba Torneo Mundial de Composici\xf3n de Ajedrez","2003","8/1Bnpn1Q1/1P1k4/N2PpPp1/1Pp1r1Pq/B6r/4RN1p/bb1R3K","Ba8"],
+[26,"7\xba Torneo Mundial de Composici\xf3n de Ajedrez","2003","B7/pRbppr2/p1P1p3/qn3nQp/1NRPk3/r2N3K/4P1P1/2B4b","cxd7"],
+[26,"7\xba Torneo Mundial de Composici\xf3n de Ajedrez","2003","Q1n1R3/1p2qp2/1PP2N1n/1PBP1P2/3N2p1/2r1kPKp/1p5R/1Bb2b2","Qa3"],
+[26,"?","1951","b1Q1N3/3pPKP1/1p4pr/p2kB1bP/1PN1p3/2P1P3/qnp2Rn1/6R1","Bh2"],
+[26,"?","1989","3rr1nB/3Q2q1/2P5/1ppb1Bp1/pPNkPpR1/P3R3/1K1N1P1p/6b1","Kc2"],
+[26,"?","1998","1B6/4N3/2PN2P1/1PRP1p1B/2nk1P2/PpRb4/ppp1p3/brn1K2Q","Bf3"],
+[26,"?","1998","1k2r3/n1r1qppp/QN3nb1/2Npp3/3P4/4PPP1/PPP3P1/3KR2R","Qb7+"],
+[26,"?","1998","1kr1r3/2pb4/ppBp1q2/Q3pp1p/2P5/R2PPPP1/PP2N2P/1K5R","Qxa6"],
+[26,"?","1998","1qk1r2r/p2b4/P3p3/BN1p1npp/2p1n3/2P5/1QP1BPPP/RR4K1","Nd6+"],
+[26,"?","1998","1r6/krp1q2p/p1p1bp2/2Pppp2/1PP5/Q1RNP1P1/P2R1P1P/K7","Qxa6+"],
+[26,"?","1998","2n1BN1n/8/1PpP1Rp1/2NkB1p1/1P2RpP1/1Kp1p2q/2PP1r1b/Q7","Nd3"],
+[26,"?","1998","2rn2Q1/4p1p1/1P4p1/3P1p2/NPbBkPN1/q1p2RK1/r4p2/n1bR1B2","Re3+"],
+[26,"?","1998","2rn2Q1/4p3/1P4p1/3P1p2/NPbBkPN1/q1p2RKp/r4p2/n1bR1B2","Bh8"],
+[26,"?","1998","3brrb1/1n6/2KB2P1/pNp4Q/2ppkpPp/RR3p1N/3P1p2/5B1n","Ra4"],
+[26,"?","1998","5r2/1p2Bppn/pK1p2P1/2P2kpP/4RP2/1BpP1QP1/p5qN/3bb3","gxf7"],
+[26,"?","1998","K1N2b2/1P1rQp2/1p1r4/1P1knB2/1PnBRPpp/4p2q/bpP3N1/8","Bxe5"],
+[26,"?","1998","K1N5/1P1rQ3/1p1r1p2/1P1knB2/1PnBRPpp/p3p2q/bpP3N1/8","Qxd6+"],
+[26,"?","1998","K1N5/1P1rQp2/1p1r4/1P1k1B2/1P1BRPpp/p2np2q/bpPn2N1/8","Bxb6"],
+[26,"?","1998","K1N5/1P1rQp2/1p1r4/1P1knB2/1P1BRPpp/p2np2q/bpP3N1/8","Bc3"],
+[26,"?","1998","b1R5/nB3K2/1NrPpQp1/PNk4P/Pp4p1/1Pb3p1/5qrn/2R3B1","Kxe6"],
+[26,"?","1998","qn1kr2r/1pRbb3/pP5p/P2pP1pP/3N1pQ1/3B4/3B1PP1/R5K1","Qxd7+"],
+[26,"?","1998","r1b1q2r/p2kbppp/1Bp1p3/Q2pP3/5P2/P2B4/1PP3PP/R3K2R ","Qxd5+"],
+[26,"?","1998","r1b3nr/ppqk1Bpp/2pp4/4P1B1/3n4/3P4/PPP2QPP/R4RK1","Qf5+"],
+[26,"?","1998","r2q1b1r/pppbk2p/3p1pB1/3Pp2Q/2P5/4B2P/PP3PP1/R3K2R ","Qxe5+"],
+[26,"?","1999","1kr1q2r/pn1b1p2/2p2n1p/2Q1p3/4P1p1/P2PBP2/2P1N1PP/1R2K2R","Rxb7+"],
+[26,"?","1999","1kr3r1/Rb1p4/1pq4b/1NP1p2p/3Pp1p1/3nP3/1BKN1PPP/Q6R","Ra8+"],
+[26,"?","1999","1n1RR1rB/p1Npp1P1/p1P5/2pP1Kp1/2Pk1p2/1PrP4/2BQ1P2/N7","Rxe7"],
+[26,"?","1999","2r1q2r/pp1k1p2/4bB2/1NppQ2p/4n2P/1P2PN2/P1PP2P1/1Kn4R","Qd6+"],
+[26,"?","1999","r1bq1r1k/1pppNppp/p7/4R2Q/n7/8/PPPP1PPP/R1B3K1","Qxh7+"],
+[26,"?","1999","r2q1r1k/2p1b1pp/p1n5/1p1Q1bN1/4n3/1BP1B3/PP3PPP/R4RK1","Qg8+"],
+[26,"?","1999","r3kbnr/ppB2ppp/4pn2/5NR1/b1P1N3/P4P2/1P1Q4/1K1R1B1q ","Qd8+"],
+[26,"?","1999","rkr5/1pp1q1pb/p4n1p/1n1p4/3N1B2/2b2P2/PPP2QPP/1KR4R","Nc6+"],
+[26,"?","2000","2r5/1q1Bpp2/Nb5R/1P1kp2p/N2p4/Br1PpPnp/b1Q1P3/2n3K1","Qxb3+"],
+[26,"?","2000","3Rr3/1pb3p1/2Pbp1K1/1BP4Q/1P1Nk3/pR1p2P1/1B1rNP1p/n4n2","cxb7"],
+[26,"?","2000","3b1K2/nRpr1prP/4Pkp1/2Qp2Nb/3P1NpB/4pP1P/5p2/1B2R3","exd7"],
+[26,"?","2000","8/b2NN3/3P1r1n/2p1P1Bb/2P1kqnR/K2R1pQr/1pN1P3/1B1BR3","Rd5"],
+[26,"?","2000","r3nrk1/2p1Q1pp/p1b1Pp2/np4B1/6q1/1B3N2/PP3PPP/R3R1K1","Qxf8+"],
+[26,"?","2000","rn2kb1r/1pQbpppp/1p6/qp1N4/6n1/8/PPP3PP/2KR2NR ","Qc8+"],
+[26,"?","2001","1N2K3/1ppP1P2/1r1p4/P1k2b1R/P1B1P2p/1PB1pPpq/N1n5/Q1R5","Bb5"],
+[26,"?","2001","N1rb4/3P3R/1p2R1n1/1QpkP1P1/5nBp/r1pPP2p/b1P2K1B/3N4","dxc8=N"],
+[26,"?","2002","1rb1r1k1/2q1pp1p/p2p2pB/2pP4/1pP2Q2/1P1n4/P4PPP/2R1R1K1","Qf6"],
+[26,"?","2002","2kr2r1/pp1n1p1p/2p1p2b/5p1q/3PQ3/3B1PB1/PPP3PP/R3R1K1","Qxc6+"],
+[26,"?","2002","4Rb1n/1Np1ppRB/1p4P1/4P1Kp/2PPk1p1/1PPrP3/3BQ1P1/1N6","gxf7+"],
+[26,"?","2002","Bb2NB1K/3R3p/4p1p1/1p3b2/pPkp1nr1/2P1RNp1/P1Q2n1q/3r4","Nc7"],
+[26,"?","2002","r1bq1r1k/1pp1Np1p/p2p2pQ/4R3/n7/8/PPPP1PPP/R1B3K1","Rh5"],
+[26,"?","2002","r4r1k/1ppqNppp/p1p1b3/3n2BQ/3PR3/8/PPP2PPP/R5K1","Qxh7+"],
+[26,"?","2002","rnb5/ppqpk2p/2pN1rp1/2b1P1B1/2B5/8/PPP2PPP/1N3RK1","exf6+"],
+[26,"?","2003","2Q1K1b1/1P1RRP2/qp3pr1/bpPBPp2/2pkp3/P7/1P3P2/1N1r1N2","Ne3"],
+[26,"?","2003","2Q1K1b1/1P1RRP2/qp3prb/1pPBPp2/2pkp3/P2r4/1P3P2/1N3N2","b4"],
+[26,"?","2003","Qq2r3/2pp3p/2bP1B2/1p6/pN1pk1BK/3RPp2/NPR3PP/b4r2","Rcc3"],
+[26,"?","?","3B4/K1pR1p1p/n5br/Q1p1k1Pp/R3N3/1B2P1nr/1pN1PP1b/1q6"],
+[26,"?","?","nq4r1/1p1R4/1p5n/1N1P1pP1/B1p2pNK/2B3pp/1bR1p3/3krb1Q","d6"],
+[26,"?","????","8/2R4p/KnPpPN1B/b1k1p3/1pBrrp2/1RPpnP2/1N1P2p1/6Q1","Bd5"],
+[26,"?","????","8/2pK1N2/1NR1P2p/rn1Q4/pPp2kP1/qR3p1P/1n3Pp1/bB1r1b2","e7"],
+[26,"Aachener Anzeiger","1928","4RNB1/q2pB1pr/1Pp4p/pn2k1N1/K1R3P1/2rbP3/p1pn3b/Q7","Qf1"],
+[26,"Aachener Anzeiger","1928","r4b2/6pp/pN1pk3/K3NRQP/3pRP1p/BP6/2nprpn1/1q5b","Qg4"],
+[26,"Albrecht-Gedenkturnier","1984","8/1q2R2B/1PPPN2K/1R1PNrP1/4kprp/1P1p2n1/p2P3n/Bb1Q4","Nxd3"],
+[26,"American Chess Bulletin","1913","1b2rR2/4p2p/6Pn/p1QPkp1N/2P3pN/2K2RP1/1B1P1p2/n2Bqb2"],
+[26,"American Chess Bulletin","1913","4R2r/bBP2N2/2K4p/p3Bp1P/R1nrkp2/8/QpqpPPp1/3Nn3"],
+[26,"American Chess-Nuts","1868","n3K1b1/1n1RPrp1/N2Pk1B1/p1P4R/P3P1rp/P5pP/qBQ3N1/8","Rf5"],
+[26,"Arbejder-Skak","1935","4RKb1/1B1pn1Bp/2q2nr1/p3P1p1/Rb2kNP1/1P1NP3/2QP2P1/5r2","Ne2"],
+[26,"Arbejder-Skak","1947","2N2K2/1ppPp1Q1/1r1P1N1R/3pk2P/Rq5p/B1PPpn1B/6n1/4b1r1","Nxe7"],
+[26,"Arbejder-Skak","1950","8/KPPr1Np1/bQR4p/p3P2N/r3k1P1/3nbp2/B1P1Rp1B/3nq3","Rd6"],
+[26,"Arbejder-Skak","1950","8/rp6/p2PpKp1/5p1b/Q1P1k1rR/1N5N/P1PPnnP1/3BqRB1","Qe8"],
+[26,"Associazione Scacchistica Italiana Giocatori per Corrispondenza","2018","2r4q/N4Bp1/1p1PP1P1/2Pp1QP1/1pk2pr1/1RP4p/P3pRP1/4K1B1"],
+[26,"Azerbaijan themes TT","2014","b3BRr1/pr2p1pN/pn2k2b/1NP1n1Pp/4Q2K/1P3PpP/1q6/2R5","Re1"],
+[26,"B.Form\xe1nek 60 JT","1993","4brrb/3Q3Q/1N2P2B/b1N1npp1/r2p1k2/r2p1NNP/b2n1K2/2B5","Qd6"],
+[26,"BTSB TT","1952","6R1/4Q1K1/pPp5/rr3ppP/1nbN1kN1/b1q1n1pP/p1pR2B1/2B5","Kf8"],
+[26,"BTSB TT","1952","b7/2N1N3/P1RpP2B/1B2pP2/PPpkn3/r3R1b1/2rP1p2/2qn1Q1K","Bxc4"],
+[26,"Baby","1964","2rn2Q1/4p3/1P4p1/3P1p2/NPbBkPN1/q1p2RK1/r4pP1/n1bR1B2","Bh8"],
+[26,"Badische Neueste Nachrichten","1991","4nN2/8/2P1RPB1/r1p1pP2/Q1Pnk1K1/r1b3Pp/b1PRN1Pq/6B1"],
+[26,"Badische Neueste Nachrichten","1993","2rq1n2/3Pp3/3bBQpp/2R2PN1/RP2PkbK/1p1P4/3p1P1N/5nB1","e5"],
+[26,"Berner Tagwacht - FIDE Album 1945-1955","1947","Qb6/5Br1/p1P2B2/rp2PpN1/1PPk1P2/1bpp3R/5Rn1/1q1nN1K1","c7"],
+[26,"Bilten","1969","2r4Q/5P2/n5B1/R1pp1N1K/1pR2pPP/3N1P2/1p1P1p1q/Bkb2r1n","Nxb2"],
+[26,"Boletim da Uniao Brasileira de Problemistas","1966","nr6/b1pR1B1P/2P1p1p1/Q1n1kpK1/p2Np1P1/2Np1P2/5r2/Bb2R3","Nc2"],
+[26,"Boletim da Uniao Brasileira de Problemistas.","1986","K1N1n3/2bR4/1p2r2q/pR2p2n/PpkBP1N1/3pp2b/P2PP3/Q6r","Bb2"],
+[26,"Boletim da Uniao Brasileira de Problemistas.","1992","1N6/1RP1Pp1p/1p4qb/pk1nrbn1/2R2Q1r/1P3p1p/2P5/2KNBB2","Qd2"],
+[26,"Bournemouth - FIDE Album 1989-1991","1989","q1N1Rb2/1PBp2r1/2Ppnp2/p1Npkp1R/1n2B2Q/2P4b/6PP/1K6","Bc2"],
+[26,"British Chess Federation","1961","rQq2RB1/1PP1k1PR/b1Pp4/1NnprpPp/4pn1N/B7/1b6/3K4","Be6"],
+[26,"British Chess Federation 113th Tourney","1967","2nNnbr1/B2PPN2/2pp2Q1/1p1k2KR/1R2ppp1/1pP5/5q2/1B4rb","dxc8=N"],
+[26,"Budapest Sakkszovets\xe9g","1972","1B3R2/2Np2Pq/r2n4/rp1B1bPp/1Rn2k1p/4pN1P/P2PP2K/7Q","Qe1"],
+[26,"Budapest Sakkszovets\xe9g","1972","1B3R2/3p2Pq/r2n1N2/rp1B1bPp/1Rn2k1p/4pN1P/P2PP2K/7Q","Qa1"],
+[26,"Budapest Sakkszovets\xe9g","1972","1B3R2/3p2Pq/r2n4/rp1B1bPp/1RnN1k1p/4pN1P/P2PP2K/7Q","Qb1"],
+[26,"Budapesti Sk","1934","3bnrNB/1p2pp1b/2p4R/2Pk1rQp/R6K/pnpN1p2/1q1P4/5B2","Qxe7"],
+[26,"Buletin Problemistic","2019","4b2K/r1p1R3/2N1pp1p/pQPkPP2/P3N1n1/5p1r/3P4/2bnR1BB"],
+[26,"Bulletin Ouvrier des \xc9checs","1951","4R3/3pnQp1/1N2q2r/2P1kBPp/1R1rP3/2npPp2/1B3NPK/b4b2"],
+[26,"Bulletin de la F\xe9d\xe9ration Fran\xe7aise des \xc9checs","1929","nBRnkb1N/1Bp1p1p1/ppP1R1p1/2PpKpP1/4N3/P4P2/P1P5/8","Bxc7"],
+[26,"Canadian Chess Chat","1981","2Q1K1b1/1P1RRP2/qp3prb/1pPBPp2/2pkp3/P7/1P3P2/1N1r1N2","Nc3"],
+[26,"Ceskoslovensk\xfd Sach","1965","B3b1n1/B1QPPp2/P1R2p2/7K/2P1R1P1/5krn/2PppNp1/3rq1b1","Rd4"]
+]
+
+];
+
+
+init();
+</script>

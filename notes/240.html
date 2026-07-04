@@ -1,0 +1,56 @@
+
+<div class="main2">
+<h2>Regression and Classification</h2>
+<h3>Are they different?</h3>
+<p>
+I believe that these two are fundamentally opposite concepts.
+
+<ul>
+<li>
+		Logistic curve is a boundary between two data clouds, while linear regression curve is the trend of a single data cloud
+	</li>
+<li>
+		A trained classifier is a set of models (one per class) while regression gives a single model.
+	</li>
+<li>
+		At eval-time, classification selects a model (class-level) for a given y (1.0) while regression finds the y given  a model.
+	</li>
+<li>
+		Classification is about collapsing the data cloud to cluster points (labels), while regression collapses the data cloud to a line or curve.
+	</li>
+</ul>
+</p>
+<p>
+<h3>Logistic curve</h3>
+When a boundary between two clusters is blurred, the rate of change in the blur/densities at a given point is proportional to the ratio of densities of clusters at that point. At the mid-point of the blur, the ratio is highest (1) so the rate of change in the blur is highest.
+</p><p>
+If the combined density is 1, then the rate of change in blur or the ratio (a/(1-a)) is k*(a/(1-a)); a&gt;0.5
+</p><p>
+That means a/(1-a) = e^(kx)
+</p><p>
+Ratio between densities of the two data clouds (p/(1-p)) at a point near their boundary, is proportional to the rate of change in the ratio at that point.
+</p><p>
+That is, d/dp (p/(1-p)) = k * (p/(1-p))
+</p><p>
+
+Also, dp/dx = p(1-p) =&gt; product of two partitions in the interval (0,1)
+</p><p>
+Notes:
+<ul>
+<li>if y=x^k, dy/dx = km and Sy = A/(k+1); where A = xy, m = y/x and Sy is the integral of y</li>
+<li>if y=logx, Sy = A-x and dy/dx = m/y</li>
+</ul>
+<p>
+<h3>Model (abstract level)</h3>
+</p>Models reduce degrees of freedom for variables. A system of N variables appear to have N degrees of freedom. Howevr after dicovering K constraints which constrain their aggregate relationships (such as their sum=100 etc), the degrees of freedom for the system reduces to N-K. The constraints or correlations are models. The constraints could also be expressed as transformations (or kernel) which provide a computational path between the constrained/correlated states of the system.
+</p><p>
+A correlation is a world through which two objects extract a relationship to cause each other to exist. An array of pixels could relate themselves to a label, such as a picture of car, through a world that establishes the relation between the the pixels and the label. The world is the model.
+</p>
+<p>
+A world is not a container of things. World is a set of relations that makes things to exist relatively to each other. World provides the necessary background (relations such as distance, time etc) in terms of which the relations between things can be described. Things belong to a world only because their state is described in terms of their relations with other things. The relations are described using a language which refers to the background (not to things). Thus, things do not have any descriptions of their own, which are independent of the background or independent of other things.
+</p>
+</div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>

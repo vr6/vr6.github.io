@@ -1,0 +1,57 @@
+
+<div class="main2">
+<h2>Core Concepts in Apache Spark</h2>
+<p><img src="../img/spark-app.png"/></p>
+<p>
+These are a few notes on cardinality relations between different entities in Spark.	
+</p>
+<h3>Driver</h3>
+<ul>
+<li>
+Master node in the cluster
+	</li>
+<li>
+When an action is called (collect etc), it pulls data and triggers the pipeline on the worker nodes
+	</li>
+<li>
+Does not run the job itself (map, filter etc)
+	</li>
+</ul>
+<h3>Task</h3>
+<ul>
+<li>
+A single operation - transformation or action (map, filter etc)
+	</li>
+<li>
+Each task uses a single thread on a single partition
+	</li>
+<li>
+If dataset has 2 partitions, an operation such as filter() would trigger two tasks, one for each partition.
+	</li>
+</ul>
+<h3>Shuffle</h3>
+<ul>
+<li>
+An operation where data is repartitioned across a cluster (join, ByKey etc)
+	</li>
+</ul>
+<h3>Stage</h3>
+<ul>
+<li>
+A sequence of tasks that can run in parallel without a shuffle
+	</li>
+<li>
+A stage typically runs on on all data partitions in parallel, transforming all chunks at the same time.
+	</li>
+</ul>
+<h3>Job</h3>
+<ul>
+<li>
+A sequence of stages, triggered by an action (count, read, write, collect, foreach)
+	</li>
+</ul>
+</div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>

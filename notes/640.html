@@ -1,0 +1,78 @@
+
+<div class="main2">
+<h2>My 90's Stuff: Solving a 3X3 Rubik's Cube</h2>
+<p>
+	This is a basic algorithm, taken from elsewhere from internet. My intent here is to provide a simplified format of the algorithm, using a minimal expression.
+</p>
+<p>This solution solves the cube in three easy steps.</p>
+<p><b>Notations</b><br/>
+Each step has some tasks in it. Each task requieres some moves
+to be made to bring the pieces to correct position and orientation. The moves
+in the next sections will be described using the following notation.
+<p>
+<i>Face notation:</i> F=front face; U=top face; B=Back face;
+R=right face; L=left face; D=bottom face<br/>
+<i>Piece / position notation:</i> Example: FR=the edge piece
+between the corner pieces UFR and DFR.<br/>
+<i>Move notation:</i> F=90 deg clockwise for Front face; F'=90
+deg counter clockwise; F2=180 deg.</p>
+<p>For example, the move FDF'D'R'D'R means the following rotations (all 90 deg) in that sequence: <br/>
+front face clockwise, bottom face clockwise, front face anti-clockwise,
+bottom face anti-clockwise, right face anti-clockwise, bottom face anti-clockwise, right face clockwise.
+
+<p><h3>Step 0. Solve the top layer </h3></p>
+<p>This step is the easiest and better done without help. The task list below is given as a hint. At the end of
+this step, the top face shoud also have matching colors with its
+sides.</p>
+<p><b>Task 0.1: Get the cross</b> - To get the four
+edge pieces matching color with center and with sides.<br/>
+<b>Task 0.2: Position corner cubes</b> - Get the corner
+pieces in correct places. - Don't bother colors.<br/>
+<b>Task 0.3: Orient corner cubes -</b> Rotate the cubes
+to have matching colors - (See Task 2.4)</p>
+<p><h3>Step 1. Solve the middle layer</h3></p>
+<p><b>Task1.1: Position and orient the middle layer edge
+pieces</b><br/>
+State: The piece to be moved to FR or FL is at DB and has the 'F'
+color on its D side.<br/>
+Case1: Move it to FR : FDF'D'R'D'R<br/>
+Case2: Move it to FL : F'D'FDLDL'<br/>
+Case3 :If the piece is not on D face, apply any of the above
+moves and go to Task 1.1.</p>
+<p><h3>Step 2. Solve the bottom layer</h3></p>
+<p>Turn the cube upside down; old D face now becomes U face.
+Forget the corner cubes for a while.</p>
+<p><b>Task2.1: Get the cross</b><br/>
+Case1: two opposite edge pieces have U color up marking a
+straight band BLUL'U'B'<br/>
+Case2: two adjacent edge pieces have U color up marking an
+angular band BULU'L'B'<br/>
+Case3: no edge pieces have U color up - apply any of the above
+moves and go to Task 2.1</p>
+<p><b>Task2.2: Rotate edge pieces</b><br/>
+Case1: only UL is correctly placed, other pieces need clockwise
+rotation - R2U2D'LR'F2RL'DR2<br/>
+Case2: only UL is correctly placed, other pieces need counter
+rotation R2D'LR'F2RL' - U2DR2<br/>
+Case3: none or two opposite pieces are correctly positioned above
+- apply any of the above moves and go to Task 2.2 </p>
+<p><b>Task2.3: Position corner cubes</b><br/>
+Case1: only UFR is correctly placed, other pieces need clockwise
+rotation - L'URU'LUR'U'<br/>
+Case2: only UFR is correctly placed, other pieces need counter
+rotation - URU'L'UR'U'L<br/>
+Case3: none are correctly positioned - apply any of the above
+moves and go to Task 2.3</p>
+<p><b>Task2.4: Rotate corner cubes</b><br/>
+State: All corner cubes are in correct places but some of them
+may need rotation to match colors.<br/>
+Apply one of the moves to rotate UFR, and rotate U face only to
+bring the next piece to be rotated into UFR position.<br/>
+Case1: Clockwise - FDF'D' FDF'D'<br/>
+Case2: Counter - DFD'F'DFD'F'</p>
+<p><h3>Congrats - You did it   :-) !!</h3> </p>
+</p></p></div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>

@@ -1,0 +1,43 @@
+
+<div class="main2">
+<h2>Tensorflow Exam Notes</h2>
+<p>
+I took this exam recently (<a href="https://www.credential.net/a45ca43c-d8fe-41d1-853f-772c079c3c13#gs.2bb3cf">my credential</a>). Thought of adding a few notes here, because it appeared to me as a bit unconventional exam.
+</p>
+<h3>Interesting bits</h3>
+<ul>
+<li>Long duration of exam: 5 hours, but that's barely enough.</li>
+<li>No multiple-choice type questions (coding only)</li>
+<li>Grading is based on the model accuracy against test data</li>
+<li>Requires you to use a specific IDE and a special exam plugin</li>
+</ul>
+<h3>Exam info</h3>
+<p>
+The exam handbook is <a href="https://www.tensorflow.org/site-assets/downloads/marketing/cert/TF_Certificate_Candidate_Handbook.pdf">here</a> and exam web page <a href="https://www.tensorflow.org/certificate">here</a>. It appears that there are <a href="https://developers.google.com/certification/directory/tensorflow">less than 2400 people</a> who got certified since the launch of the exam in early 2020.
+</p><p>
+The exam is very insistent on using latest versions of tensorflow, python and pycharm. I have used VS Code anyway for codng and then submitted using pycharm.	
+</p>
+<h3>Questions</h3>
+<p>
+	There are five categories, with one model to develop in each category. My models have scored 5/5 in all categories. The areas covered are Computer vision, NLP and Time-series forecasting. Some questions require tweaking of the code for hours to get that required accuracy on test data. So time-management is critical. A good strategy is to submit basic models for all questions as soon as possible and then start improving them as the time allows.
+</p>
+<h3>GPU</h3>
+<p>
+	I haven't upgraded my mac to M1 yet. So, instead of using Colab or Kaggle, I have used an azure cloud VM with K80 for the exam and for practice as well (it's only about $0.5/hour). The reason for using a cloud GPU was, I wanted to use VS Code on SSH, without being limited to Jupyter notebooks in the web browser. I like VSCode's inline code cells which do not clutter code with outputs.
+</p><p>
+	Also, I thought K80 is an ancient GPU, but surprisingly, I found it giving better perfornace than the modern T4 which powers Google Colab. This is probably because the Colab GPUs have higher user load.
+</p>
+<h3>Prep</h3>
+<p>
+	It took about 5-6 weeks of practicing for me, mostly on weekends. Most of my practice was by coding dozens of models and quick testing them on GPU. There are multiple books and web resources I have skimmed through. All the usual ones. In particular, the Tensorflow and Keras API references and guides were most useful.
+</p>
+<h3>Why did I take this exam?</h3>
+<p>
+	Coding challenges are always fun. I found the exam style and the outcome very satisfying!
+</p>
+<img src="../img/TF-Cert-hvyk20oe.png" width="600"/>
+</div>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
+<p> </p><br/>
